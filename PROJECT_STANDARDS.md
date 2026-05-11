@@ -265,10 +265,11 @@ c.JSON(http.StatusBadRequest, gin.H{
 本项目使用 **Docker** + **VS Code Remote-Containers** 进行容器化开发，确保开发环境一致性。
 
 ### 13.2 配置文件
-项目已配置 `.devcontainer/` 目录：
+项目已配置容器开发相关文件：
 
 | 文件 | 说明 |
 |------|------|
+| `docker-compose.yml` | Docker Compose 配置，定义服务和容器网络 |
 | `.devcontainer/devcontainer.json` | Dev Container 配置，定义容器环境和 VS Code 设置 |
 | `.devcontainer/Dockerfile` | 容器镜像构建文件，基于 `golang:1.26-bookworm` |
 | `.devcontainer/.dockerignore` | Docker 构建忽略文件 |
@@ -303,11 +304,29 @@ c.JSON(http.StatusBadRequest, gin.H{
 1. 安装 [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 2. 安装 VS Code [Remote - Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) 扩展
 
-**启动方式：**
+**方式一：VS Code Remote-Containers（推荐）**
 1. 打开 VS Code，打开项目目录
 2. 按 `Ctrl+Shift+P` 打开命令面板
 3. 选择 **"Remote-Containers: Reopen in Container"**
 4. 等待容器构建完成（首次构建可能需要几分钟）
+
+**方式二：Docker Compose 命令行**
+```bash
+# 构建并启动容器（后台运行）
+docker-compose up -d
+
+# 查看容器状态
+docker-compose ps
+
+# 进入容器终端
+docker-compose exec app bash
+
+# 停止容器
+docker-compose down
+
+# 重新构建镜像（修改 Dockerfile 后）
+docker-compose build
+```
 
 ### 13.5 容器内开发命令
 
