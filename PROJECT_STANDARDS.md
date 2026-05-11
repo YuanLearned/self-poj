@@ -1,4 +1,4 @@
-# Gin 项目开发规范
+# Gin + Ent 项目开发规范
 
 ## 1. 代码风格规范
 
@@ -21,21 +21,53 @@
 ## 2. 项目结构规范
 
 ```
-gin-demo/
+gin-ent-demo/
 ├── cmd/                    # 程序入口
 │   └── main.go
 ├── config/                 # 配置管理
 │   └── config.go
+├── dal/                    # 数据访问层 (Data Access Layer)
+│   ├── user_dal.go
+│   └── product_dal.go
+├── ent/                    # Ent ORM 实体
+│   ├── schema/             # 实体 Schema 定义
+│   │   ├── user.go
+│   │   └── product.go
+│   ├── client.go           # Ent 客户端
+│   ├── user.go             # User 实体方法
+│   └── product.go          # Product 实体方法
 ├── handlers/               # HTTP 处理函数
+│   ├── user.go
+│   ├── product.go
 │   ├── health.go
-│   └── hello.go
+│   ├── hello.go
+│   └── *test.go            # 测试文件
+├── internal/               # 内部包
+│   ├── database/           # 数据库初始化
+│   │   └── database.go
+│   └── idgen/              # ID 生成器
+│       └── idgen.go
 ├── router/                 # 路由设置
 │   └── router.go
-├── internal/               # 内部包（可选扩展）
 ├── vendor/                 # 依赖管理（必须）
 ├── go.mod                  # Go 模块定义
-└── go.sum                  # 依赖校验
+├── go.sum                  # 依赖校验
+└── PROJECT_STANDARDS.md    # 项目规范文档
 ```
+
+### 2.1 目录职责说明
+
+| 目录 | 职责 | 说明 |
+|------|------|------|
+| `cmd/` | 程序入口 | 包含 main 函数，初始化服务 |
+| `config/` | 配置管理 | 加载环境变量和配置文件 |
+| `dal/` | 数据访问层 | 封装 Ent 查询逻辑，提供业务接口 |
+| `ent/` | ORM 实体 | Ent 框架生成的实体代码和 Schema |
+| `handlers/` | HTTP 处理器 | 处理 HTTP 请求，调用 DAL |
+| `internal/database/` | 数据库连接 | 初始化数据库连接和迁移 |
+| `internal/idgen/` | ID 生成 | UUID v7 和雪花算法支持 |
+| `router/` | 路由注册 | 注册所有 API 路由 |
+| `vendor/` | 依赖包 | Go modules vendor 目录 |
 
 ## 3. 测试规范 ⭐【重要】
 
@@ -58,6 +90,7 @@ gin-demo/
 
 3. **测试覆盖**
    - Handlers 必须包含单元测试
+   - DAL 层必须包含单元测试
    - 核心业务逻辑必须编写测试
    - 测试用例应覆盖正常和异常情况
 
@@ -84,7 +117,7 @@ func TestHelloWorld(t *testing.T) {
 1. 使用 `go get <package>` 添加新依赖
 2. 执行 `go mod tidy` 整理依赖
 3. 执行 `go mod vendor` 更新 vendor 目录
-4. 提交 `go.mod`、`go.sum` 和 `vendor/` 目录
+4. **单独提交** `go.mod`、`go.sum` 和 `vendor/` 目录
 
 ### 4.3 构建命令
 ```bash
@@ -95,74 +128,117 @@ go build -mod=vendor -o <output> ./cmd
 GOOS=linux GOARCH=amd64 go build -mod=vendor -o <output> ./cmd
 ```
 
-## 5. 错误处理规范
+## 5. ID 生成规范
 
-### 5.1 错误返回
+### 5.1 主键策略
+- **默认使用 UUID v7**：基于时间戳的 UUID，支持分布式排序
+- **特殊场景使用雪花算法**：适用于需要递增 ID 的场景
+
+### 5.2 使用方式
+```go
+// 默认使用 UUID v7
+id := idgen.NewUUID()
+
+// 使用雪花算法（特殊场景）
+snowflakeID := idgen.NewSnowflakeID()
+```
+
+### 5.3 依赖包
+- `github.com/google/uuid`：UUID v7 生成
+- `github.com/bwmarrin/snowflake`：雪花算法
+
+## 6. Ent ORM 规范
+
+### 6.1 Schema 定义
+- 实体 Schema 放在 `ent/schema/` 目录
+- 主键类型使用 `field.String()`（UUID）
+- 使用 `Annotations` 配置实体属性
+
+### 6.2 代码生成
+```bash
+go generate ./ent
+```
+- 修改 Schema 后必须重新生成代码
+- 生成的代码不应手动修改
+
+### 6.3 DAL 层封装
+- DAL 层封装 Ent 查询逻辑
+- 提供简洁的业务接口
+- 统一错误处理
+
+## 7. 错误处理规范
+
+### 7.1 错误返回
 - 使用 Go 的错误处理机制
 - 错误信息应包含上下文信息
 - 避免忽略错误（使用 `_` 忽略错误需有充分理由）
 
-### 5.2 HTTP 错误响应
+### 7.2 HTTP 错误响应
 ```go
 c.JSON(http.StatusBadRequest, gin.H{
     "error": "错误信息",
 })
 ```
 
-## 6. 配置管理规范
+## 8. 配置管理规范
 
-### 6.1 环境变量
+### 8.1 环境变量
 - 服务地址：`SERVER_ADDRESS`（默认：`:8080`）
 - 运行模式：`GIN_MODE`（可选：`debug`、`release`、`test`）
 
-### 6.2 配置加载
+### 8.2 配置加载
 - 使用 `config.LoadConfig()` 加载配置
 - 配置项应有默认值
 - 敏感信息不得硬编码
 
-## 7. Git 提交规范
+## 9. Git 提交规范
 
-### 7.1 提交信息格式
+### 9.1 提交信息格式
 ```
 <类型>: <描述>
 
 [可选的详细说明]
 ```
 
-### 7.2 提交类型
+### 9.2 提交类型
 - `feat`: 新功能
 - `fix`: 修复 bug
 - `docs`: 文档更新
 - `test`: 测试相关
 - `refactor`: 重构
-- `chore`: 构建或辅助工具更新
+- `chore`: 构建或辅助工具更新（如依赖包更新）
 
-## 8. 质量检查
+### 9.3 提交规范
+- **包的添加必须单独提交**，不与业务代码混合
+- 每个提交只包含相关的代码变更
+- 提交信息清晰描述变更内容
 
-### 8.1 必须执行的检查
+## 10. 质量检查
+
+### 10.1 必须执行的检查
 每次提交前必须执行：
 1. ✅ 编译检查：`go build -mod=vendor ./cmd`
 2. ✅ 测试检查：`go test -mod=vendor ./...`
 3. ✅ 代码格式化：`go fmt ./...`
 
-### 8.2 可选的代码质量工具
+### 10.2 可选的代码质量工具
 - `go vet`: 静态分析
 - `golangci-lint`: 综合代码检查（可选）
 
-## 9. API 设计规范
+## 11. API 设计规范
 
-### 9.1 URL 规范
+### 11.1 URL 规范
 - 使用 RESTful 风格
 - URL 路径使用小写和连字符
 - 版本控制：`/api/v1/`
 
-### 9.2 HTTP 方法
+### 11.2 HTTP 方法
 - `GET`: 查询
 - `POST`: 创建
 - `PUT`: 更新
 - `DELETE`: 删除
 
-### 9.3 响应格式
+### 11.3 响应格式
 ```json
 {
     "status": "success",
@@ -171,14 +247,14 @@ c.JSON(http.StatusBadRequest, gin.H{
 }
 ```
 
-## 10. 安全规范
+## 12. 安全规范
 
-### 10.1 敏感信息
+### 12.1 敏感信息
 - 禁止硬编码密钥、密码
 - 使用环境变量或配置文件管理敏感信息
 - 提交前检查代码是否包含敏感信息
 
-### 10.2 输入验证
+### 12.2 输入验证
 - 所有用户输入必须验证
 - 防止 SQL 注入、XSS 等攻击
 - 使用 Gin 的 binding 进行参数验证
@@ -189,3 +265,4 @@ c.JSON(http.StatusBadRequest, gin.H{
 - 每次代码修改后，**必须**运行编译和测试命令
 - 确保 `go build` 和 `go test` 都通过后再提交
 - 遵循以上规范，确保代码质量和项目稳定性
+- **依赖包的添加必须单独提交**，不与业务代码混合
