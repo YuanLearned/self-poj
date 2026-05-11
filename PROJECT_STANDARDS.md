@@ -270,19 +270,22 @@ c.JSON(http.StatusBadRequest, gin.H{
 | 文件 | 说明 |
 |------|------|
 | `docker-compose.yml` | Docker Compose 配置，定义服务和容器网络 |
+| `Dockerfile.Base` | 基础镜像构建文件，预装 Go 工具链和开发工具 |
+| `.devcontainer/Dockerfile` | Dev Container 镜像构建文件，基于 Dockerfile.Base |
 | `.devcontainer/devcontainer.json` | Dev Container 配置，定义容器环境和 VS Code 设置 |
-| `.devcontainer/Dockerfile` | 容器镜像构建文件，基于 `golang:1.26-bookworm` |
 | `.devcontainer/.dockerignore` | Docker 构建忽略文件 |
+| `Dockerfile.Base.dockerignore` | 基础镜像构建忽略文件 |
 
 ### 13.3 容器环境特性
 - **基础镜像**: `golang:1.26-bookworm`
-- **构建方式**: 多阶段构建（Builder + Runtime）
+- **构建方式**: 基础镜像 + 开发容器分离构建
+- **网络模式**: 主机网络模式（`network_mode: host`），共享主机网络
 - **Go 版本**: 1.26
 - **环境变量**:
   - `GOPATH=/go`
   - `GIN_MODE=debug`
   - `SERVER_ADDRESS=0.0.0.0:8080`
-- **预安装开发工具**（构建时安装，无需每次启动容器下载）:
+- **预安装开发工具**（基础镜像中安装）:
   - **dlv**: Delve 调试器
   - **staticcheck**: 静态分析工具
   - **gopls**: Go 语言服务器
@@ -291,12 +294,12 @@ c.JSON(http.StatusBadRequest, gin.H{
   - **impl**: 接口实现生成器
   - **goplay**: Go Playground 工具
   - **golangci-lint**: 代码质量检查工具
-- **端口转发**: 8080 端口自动转发
 
-### 13.3.1 多阶段构建优势
-- **Builder 阶段**: 下载依赖、编译工具，生成二进制文件
-- **Runtime 阶段**: 仅复制编译好的工具，镜像体积更小
-- **首次构建后**: 后续启动容器秒级完成，无需重复下载依赖
+### 13.3.1 分层构建优势
+- **Dockerfile.Base**: 预装 Go 工具链和开发工具，可独立构建和更新
+- **Dockerfile**: 仅包含工作目录配置，基于 Base 镜像
+- **构建缓存**: 修改业务代码不会触发基础工具重新安装
+- **网络共享**: 使用主机网络模式，容器与主机网络完全互通
 
 ### 13.4 开始容器开发
 
@@ -310,22 +313,20 @@ c.JSON(http.StatusBadRequest, gin.H{
 3. 选择 **"Remote-Containers: Reopen in Container"**
 4. 等待容器构建完成（首次构建可能需要几分钟）
 
-**方式二：Docker Compose 命令行**
+**方式二：Docker Compose 命令行（需先构建基础镜像）**
 ```bash
-# 构建并启动容器（后台运行）
+# 1. 先构建基础镜像（首次或更新基础工具时执行）
+docker-compose build base
+docker tag gin-ent-base:latest gin-ent-base:latest
+
+# 2. 启动开发容器
 docker-compose up -d
 
-# 查看容器状态
-docker-compose ps
-
-# 进入容器终端
+# 3. 进入容器
 docker-compose exec app bash
 
-# 停止容器
+# 4. 停止容器
 docker-compose down
-
-# 重新构建镜像（修改 Dockerfile 后）
-docker-compose build
 ```
 
 ### 13.5 容器内开发命令
