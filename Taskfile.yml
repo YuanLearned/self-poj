@@ -1,0 +1,102 @@
+version: '3'
+
+vars:
+  APP_NAME: gin-ent-demo
+  DOCKER_COMPOSE_FILE: .devcontainer/docker-compose.yml
+  BASE_IMAGE: gin-ent-base:latest
+
+tasks:
+  default:
+    desc: 显示可用任务
+    cmds:
+      - task --list
+
+  build:
+    desc: 构建项目
+    cmds:
+      - go build -mod=vendor -o {{.APP_NAME}} ./cmd
+
+  run:
+    desc: 启动开发服务器
+    cmds:
+      - go run -mod=vendor ./cmd
+
+  test:
+    desc: 运行所有测试
+    cmds:
+      - go test -mod=vendor ./...
+
+  generate:
+    desc: 生成 ent 代码
+    cmds:
+      - go generate ./ent
+
+  fmt:
+    desc: 格式化代码
+    cmds:
+      - go fmt ./...
+
+  vet:
+    desc: 静态分析
+    cmds:
+      - go vet ./...
+
+  tidy:
+    desc: 整理依赖
+    cmds:
+      - go mod tidy
+      - go mod vendor
+
+  clean:
+    desc: 清理构建产物
+    cmds:
+      - rm -f {{.APP_NAME}}
+      - rm -rf dist/
+
+  docker:build-base:
+    desc: 构建容器基础镜像
+    cmds:
+      - docker-compose -f {{.DOCKER_COMPOSE_FILE}} build base
+
+  docker:up:
+    desc: 启动开发容器
+    cmds:
+      - docker-compose -f {{.DOCKER_COMPOSE_FILE}} up -d
+
+  docker:down:
+    desc: 停止容器
+    cmds:
+      - docker-compose -f {{.DOCKER_COMPOSE_FILE}} down
+
+  docker:exec:
+    desc: 进入容器终端
+    cmds:
+      - docker-compose -f {{.DOCKER_COMPOSE_FILE}} exec app bash
+
+  docker:logs:
+    desc: 查看容器日志
+    cmds:
+      - docker-compose -f {{.DOCKER_COMPOSE_FILE}} logs -f
+
+  docker:rebuild:
+    desc: 重新构建容器
+    cmds:
+      - docker-compose -f {{.DOCKER_COMPOSE_FILE}} down
+      - docker-compose -f {{.DOCKER_COMPOSE_FILE}} build
+      - docker-compose -f {{.DOCKER_COMPOSE_FILE}} up -d
+
+  docker:clean:
+    desc: 清理容器和镜像
+    cmds:
+      - docker-compose -f {{.DOCKER_COMPOSE_FILE}} down -v
+      - docker rmi {{.BASE_IMAGE}} -f
+
+  all:
+    desc: 完整构建流程
+    cmds:
+      - task: tidy
+      - task: generate
+      - task: fmt
+      - task: vet
+      - task: test
+      - task: build
