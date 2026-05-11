@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"gin-demo/ent"
+	_ "github.com/mattn/go-sqlite3"
 )
 
 type Database struct {
@@ -16,16 +17,20 @@ type Database struct {
 var DB *Database
 
 func Init(dsn string) (*Database, error) {
-	client, err := ent.Open("sqlite", dsn)
+	// 在 DSN 中添加 _fk=1 启用外键支持
+	dsnWithFK := dsn
+	if dsn != "" && dsn != ":memory:" {
+		dsnWithFK = dsn + "?_fk=1"
+	} else {
+		dsnWithFK = ":memory:?_fk=1"
+	}
+	client, err := ent.Open("sqlite3", dsnWithFK)
 	if err != nil {
 		return nil, fmt.Errorf("failed to connect to database: %w", err)
 	}
 
-	if err := client.Ping(context.Background()); err != nil {
-		return nil, fmt.Errorf("failed to ping database: %w", err)
-	}
-
-	if err := client.AutoMigrate(context.Background()); err != nil {
+	// Run migrations
+	if err := client.Schema.Create(context.Background()); err != nil {
 		return nil, fmt.Errorf("failed to migrate database: %w", err)
 	}
 

@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"gin-demo/ent"
+	"gin-demo/ent/product"
 )
 
 type ProductDAL struct {
@@ -16,12 +17,16 @@ func NewProductDAL(client *ent.Client) *ProductDAL {
 }
 
 func (d *ProductDAL) CreateProduct(ctx context.Context, name, description string, price float64, stock int) (*ent.Product, error) {
-	product, err := d.client.Product.Create(ctx, &ent.ProductCreate{
-		Name:        name,
-		Description: description,
-		Price:       price,
-		Stock:       stock,
-	})
+	builder := d.client.Product.Create().
+		SetName(name).
+		SetPrice(price).
+		SetStock(stock)
+	
+	if description != "" {
+		builder.SetDescription(description)
+	}
+	
+	product, err := builder.Save(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create product: %w", err)
 	}
@@ -37,7 +42,7 @@ func (d *ProductDAL) GetProductByID(ctx context.Context, id string) (*ent.Produc
 }
 
 func (d *ProductDAL) GetProductByName(ctx context.Context, name string) (*ent.Product, error) {
-	product, err := d.client.Product.GetByName(ctx, name)
+	product, err := d.client.Product.Query().Where(product.Name(name)).Only(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get product by name: %w", err)
 	}
@@ -53,18 +58,19 @@ func (d *ProductDAL) ListProducts(ctx context.Context) ([]*ent.Product, error) {
 }
 
 func (d *ProductDAL) UpdateProduct(ctx context.Context, id string, name string, price float64, stock int) (*ent.Product, error) {
-	updates := make(map[string]interface{})
+	builder := d.client.Product.UpdateOneID(id)
+	
 	if name != "" {
-		updates["name"] = name
+		builder.SetName(name)
 	}
 	if price > 0 {
-		updates["price"] = price
+		builder.SetPrice(price)
 	}
 	if stock >= 0 {
-		updates["stock"] = stock
+		builder.SetStock(stock)
 	}
 
-	product, err := d.client.Product.Update(ctx, id, updates)
+	product, err := builder.Save(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to update product: %w", err)
 	}
@@ -72,14 +78,14 @@ func (d *ProductDAL) UpdateProduct(ctx context.Context, id string, name string, 
 }
 
 func (d *ProductDAL) DeleteProduct(ctx context.Context, id string) error {
-	if err := d.client.Product.Delete(ctx, id); err != nil {
+	if err := d.client.Product.DeleteOneID(id).Exec(ctx); err != nil {
 		return fmt.Errorf("failed to delete product: %w", err)
 	}
 	return nil
 }
 
 func (d *ProductDAL) CountProducts(ctx context.Context) (int, error) {
-	count, err := d.client.Product.Count(ctx)
+	count, err := d.client.Product.Query().Count(ctx)
 	if err != nil {
 		return 0, fmt.Errorf("failed to count products: %w", err)
 	}
@@ -87,7 +93,7 @@ func (d *ProductDAL) CountProducts(ctx context.Context) (int, error) {
 }
 
 func (d *ProductDAL) SearchProducts(ctx context.Context, name string) ([]*ent.Product, error) {
-	products, err := d.client.Product.Query().Where("name", "LIKE", "%"+name+"%").All(ctx)
+	products, err := d.client.Product.Query().Where(product.NameContains(name)).All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to search products: %w", err)
 	}

@@ -14,18 +14,18 @@ import (
 	"gin-demo/ent"
 	"gin-demo/internal/database"
 
-	_ "modernc.org/sqlite"
+	_ "github.com/mattn/go-sqlite3"
 )
 
 func setupTestDB(t *testing.T) func() {
 	gin.SetMode(gin.TestMode)
 
-	db, err := ent.Open("sqlite", ":memory:")
+	db, err := ent.Open("sqlite3", ":memory:?_fk=1")
 	if err != nil {
 		t.Fatalf("Failed to open test database: %v", err)
 	}
 
-	if err := db.AutoMigrate(context.Background()); err != nil {
+	if err := db.Schema.Create(context.Background()); err != nil {
 		t.Fatalf("Failed to migrate test database: %v", err)
 	}
 
@@ -76,8 +76,8 @@ func TestCreateUser(t *testing.T) {
 		return
 	}
 
-	if _, ok := data["ID"].(string); !ok {
-		t.Errorf("Expected ID to be a string UUID, got %v", data["ID"])
+	if _, ok := data["id"].(string); !ok {
+		t.Errorf("Expected ID to be a string UUID, got %v", data["id"])
 	}
 }
 
@@ -121,8 +121,8 @@ func TestCreateProduct(t *testing.T) {
 		return
 	}
 
-	if _, ok := data["ID"].(string); !ok {
-		t.Errorf("Expected ID to be a string UUID, got %v", data["ID"])
+	if _, ok := data["id"].(string); !ok {
+		t.Errorf("Expected ID to be a string UUID, got %v", data["id"])
 	}
 }
 
