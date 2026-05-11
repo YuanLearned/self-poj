@@ -221,6 +221,56 @@ c.JSON(http.StatusBadRequest, gin.H{
 - 配置项应有默认值
 - 敏感信息不得硬编码
 
+## 8.3 任务管理（Taskfile）
+
+项目使用 [Taskfile](https://taskfile.dev/) 管理日常开发任务。
+
+**安装 Taskfile：**
+```bash
+# macOS/Linux
+brew install go-task/tap/go-task
+
+# 或使用 Go 安装
+go install github.com/go-task/task/v3/cmd/task@latest
+```
+
+**可用任务：**
+
+| 任务 | 描述 |
+|------|------|
+| `task` | 显示可用任务列表 |
+| `task build` | 构建项目 |
+| `task run` | 启动开发服务器 |
+| `task test` | 运行所有测试 |
+| `task generate` | 生成 ent 代码 |
+| `task fmt` | 格式化代码 |
+| `task vet` | 静态分析 |
+| `task tidy` | 整理依赖并更新 vendor |
+| `task clean` | 清理构建产物 |
+| `task docker:build-base` | 构建容器基础镜像 |
+| `task docker:up` | 启动开发容器 |
+| `task docker:down` | 停止容器 |
+| `task docker:exec` | 进入容器终端 |
+| `task docker:logs` | 查看容器日志 |
+| `task docker:rebuild` | 重新构建容器 |
+| `task docker:clean` | 清理容器和镜像 |
+| `task all` | 完整构建流程（tidy -> generate -> fmt -> vet -> test -> build） |
+
+**使用示例：**
+```bash
+# 运行测试
+task test
+
+# 启动开发服务器
+task run
+
+# 完整构建流程
+task all
+
+# 启动容器
+task docker:up
+```
+
 ## 9. Git 提交规范
 
 ### 9.1 提交信息格式
