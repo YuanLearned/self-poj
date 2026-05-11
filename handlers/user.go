@@ -1,9 +1,12 @@
 package handlers
 
 import (
+	"errors"
+
 	"github.com/gin-gonic/gin"
 
 	"gin-demo/dal"
+	"gin-demo/internal/code"
 	"gin-demo/internal/database"
 	"gin-demo/internal/response"
 )
@@ -23,14 +26,14 @@ type UpdateUserRequest struct {
 func CreateUser(c *gin.Context) {
 	var req CreateUserRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		response.BadRequest(c, err.Error())
+		response.BadRequest(c, err)
 		return
 	}
 
 	userDAL := dal.NewUserDAL(database.GetClient())
 	user, err := userDAL.CreateUser(c.Request.Context(), req.Name, req.Email, req.Password, req.Age)
 	if err != nil {
-		response.InternalError(c, err)
+		response.InternalErrorWithCode(c, code.UserCreateFailed)
 		return
 	}
 
@@ -40,14 +43,14 @@ func CreateUser(c *gin.Context) {
 func GetUser(c *gin.Context) {
 	id := c.Param("id")
 	if id == "" {
-		response.BadRequest(c, "User ID is required")
+		response.Error(c, code.MissingParameter)
 		return
 	}
 
 	userDAL := dal.NewUserDAL(database.GetClient())
 	user, err := userDAL.GetUserByID(c.Request.Context(), id)
 	if err != nil {
-		response.NotFound(c, "User not found")
+		response.NotFoundWithCode(c, code.UserNotFound)
 		return
 	}
 
@@ -58,7 +61,7 @@ func ListUsers(c *gin.Context) {
 	userDAL := dal.NewUserDAL(database.GetClient())
 	users, err := userDAL.ListUsers(c.Request.Context())
 	if err != nil {
-		response.InternalError(c, err)
+		response.InternalErrorWithCode(c, code.UserNotFound)
 		return
 	}
 
@@ -71,20 +74,24 @@ func ListUsers(c *gin.Context) {
 func UpdateUser(c *gin.Context) {
 	id := c.Param("id")
 	if id == "" {
-		response.BadRequest(c, "User ID is required")
+		response.Error(c, code.MissingParameter)
 		return
 	}
 
 	var req UpdateUserRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		response.BadRequest(c, err.Error())
+		response.BadRequest(c, err)
 		return
 	}
 
 	userDAL := dal.NewUserDAL(database.GetClient())
 	user, err := userDAL.UpdateUser(c.Request.Context(), id, req.Name, req.Age)
 	if err != nil {
-		response.InternalError(c, err)
+		if errors.Is(err, dal.ErrUserNotFound) {
+			response.NotFoundWithCode(c, code.UserNotFound)
+			return
+		}
+		response.InternalErrorWithCode(c, code.UserUpdateFailed)
 		return
 	}
 
@@ -94,13 +101,17 @@ func UpdateUser(c *gin.Context) {
 func DeleteUser(c *gin.Context) {
 	id := c.Param("id")
 	if id == "" {
-		response.BadRequest(c, "User ID is required")
+		response.Error(c, code.MissingParameter)
 		return
 	}
 
 	userDAL := dal.NewUserDAL(database.GetClient())
 	if err := userDAL.DeleteUser(c.Request.Context(), id); err != nil {
-		response.InternalError(c, err)
+		if errors.Is(err, dal.ErrUserNotFound) {
+			response.NotFoundWithCode(c, code.UserNotFound)
+			return
+		}
+		response.InternalErrorWithCode(c, code.UserDeleteFailed)
 		return
 	}
 

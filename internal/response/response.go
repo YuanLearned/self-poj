@@ -4,6 +4,8 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+
+	"gin-demo/internal/code"
 )
 
 type Response struct {
@@ -29,11 +31,22 @@ func Created(c *gin.Context, data interface{}, message string) {
 	})
 }
 
-func BadRequest(c *gin.Context, err string) {
+func BadRequest(c *gin.Context, err error) {
+	errMsg := ""
+	if err != nil {
+		errMsg = err.Error()
+	}
 	c.JSON(http.StatusBadRequest, Response{
 		Code:    http.StatusBadRequest,
 		Message: "bad request",
-		Error:   err,
+		Error:   errMsg,
+	})
+}
+
+func Error(c *gin.Context, errCode code.Codes) {
+	c.JSON(http.StatusBadRequest, Response{
+		Code:    errCode.Code(),
+		Message: errCode.Message(),
 	})
 }
 
@@ -44,11 +57,29 @@ func NotFound(c *gin.Context, message string) {
 	})
 }
 
+func NotFoundWithCode(c *gin.Context, errCode code.Codes) {
+	c.JSON(http.StatusNotFound, Response{
+		Code:    errCode.Code(),
+		Message: errCode.Message(),
+	})
+}
+
 func InternalError(c *gin.Context, err error) {
+	errMsg := ""
+	if err != nil {
+		errMsg = err.Error()
+	}
 	c.JSON(http.StatusInternalServerError, Response{
 		Code:    http.StatusInternalServerError,
 		Message: "internal server error",
-		Error:   err.Error(),
+		Error:   errMsg,
+	})
+}
+
+func InternalErrorWithCode(c *gin.Context, errCode code.Codes) {
+	c.JSON(http.StatusInternalServerError, Response{
+		Code:    errCode.Code(),
+		Message: errCode.Message(),
 	})
 }
 
