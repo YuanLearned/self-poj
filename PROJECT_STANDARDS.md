@@ -275,15 +275,27 @@ c.JSON(http.StatusBadRequest, gin.H{
 
 ### 13.3 容器环境特性
 - **基础镜像**: `golang:1.26-bookworm`
+- **构建方式**: 多阶段构建（Builder + Runtime）
 - **Go 版本**: 1.26
 - **环境变量**:
   - `GOPATH=/go`
   - `GIN_MODE=debug`
   - `SERVER_ADDRESS=0.0.0.0:8080`
-- **自动安装工具**:
-  - Delve 调试器 (`dlv`)
-  - Staticcheck 静态分析工具
+- **预安装开发工具**（构建时安装，无需每次启动容器下载）:
+  - **dlv**: Delve 调试器
+  - **staticcheck**: 静态分析工具
+  - **gopls**: Go 语言服务器
+  - **gotests**: 测试代码生成器
+  - **gomodifytags**: Go 标签修改工具
+  - **impl**: 接口实现生成器
+  - **goplay**: Go Playground 工具
+  - **golangci-lint**: 代码质量检查工具
 - **端口转发**: 8080 端口自动转发
+
+### 13.3.1 多阶段构建优势
+- **Builder 阶段**: 下载依赖、编译工具，生成二进制文件
+- **Runtime 阶段**: 仅复制编译好的工具，镜像体积更小
+- **首次构建后**: 后续启动容器秒级完成，无需重复下载依赖
 
 ### 13.4 开始容器开发
 
