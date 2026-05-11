@@ -1,4 +1,4 @@
-package entc
+package main
 
 import (
 	"log"
