@@ -1,13 +1,13 @@
 package handlers
 
 import (
-	"net/http"
-
 	"github.com/gin-gonic/gin"
+
+	"gin-demo/internal/response"
 )
 
 func HelloWorld(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{
+	response.Success(c, gin.H{
 		"message": "Hello, World!",
 	})
 }

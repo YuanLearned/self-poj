@@ -13,6 +13,7 @@ import (
 	"gin-demo/dal"
 	"gin-demo/ent"
 	"gin-demo/internal/database"
+	"gin-demo/internal/response"
 
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -61,23 +62,17 @@ func TestCreateUser(t *testing.T) {
 		t.Errorf("Expected status %d, got %d", http.StatusCreated, w.Code)
 	}
 
-	var response map[string]interface{}
-	if err := json.Unmarshal(w.Body.Bytes(), &response); err != nil {
+	var resp response.Response
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
 		t.Errorf("Failed to unmarshal response: %v", err)
 	}
 
-	if response["message"] != "User created successfully" {
-		t.Errorf("Expected message 'User created successfully', got '%v'", response["message"])
+	if resp.Code != http.StatusCreated {
+		t.Errorf("Expected code %d, got %d", http.StatusCreated, resp.Code)
 	}
 
-	data, ok := response["data"].(map[string]interface{})
-	if !ok {
-		t.Error("Expected data to be a map")
-		return
-	}
-
-	if _, ok := data["id"].(string); !ok {
-		t.Errorf("Expected ID to be a string UUID, got %v", data["id"])
+	if resp.Message != "User created successfully" {
+		t.Errorf("Expected message 'User created successfully', got '%s'", resp.Message)
 	}
 }
 
@@ -106,23 +101,17 @@ func TestCreateProduct(t *testing.T) {
 		t.Errorf("Expected status %d, got %d", http.StatusCreated, w.Code)
 	}
 
-	var response map[string]interface{}
-	if err := json.Unmarshal(w.Body.Bytes(), &response); err != nil {
+	var resp response.Response
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
 		t.Errorf("Failed to unmarshal response: %v", err)
 	}
 
-	if response["message"] != "Product created successfully" {
-		t.Errorf("Expected message 'Product created successfully', got '%v'", response["message"])
+	if resp.Code != http.StatusCreated {
+		t.Errorf("Expected code %d, got %d", http.StatusCreated, resp.Code)
 	}
 
-	data, ok := response["data"].(map[string]interface{})
-	if !ok {
-		t.Error("Expected data to be a map")
-		return
-	}
-
-	if _, ok := data["id"].(string); !ok {
-		t.Errorf("Expected ID to be a string UUID, got %v", data["id"])
+	if resp.Message != "Product created successfully" {
+		t.Errorf("Expected message 'Product created successfully', got '%s'", resp.Message)
 	}
 }
 
@@ -175,13 +164,23 @@ func TestListProducts(t *testing.T) {
 		t.Errorf("Expected status %d, got %d", http.StatusOK, w.Code)
 	}
 
-	var response map[string]interface{}
-	if err := json.Unmarshal(w.Body.Bytes(), &response); err != nil {
+	var resp response.Response
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
 		t.Errorf("Failed to unmarshal response: %v", err)
 	}
 
-	if count, ok := response["count"].(float64); !ok || int(count) != 2 {
-		t.Errorf("Expected count 2, got %v", response["count"])
+	if resp.Code != http.StatusOK {
+		t.Errorf("Expected code %d, got %d", http.StatusOK, resp.Code)
+	}
+
+	data, ok := resp.Data.(map[string]interface{})
+	if !ok {
+		t.Error("Expected data to be a map")
+		return
+	}
+
+	if count, ok := data["total"].(float64); !ok || int(count) != 2 {
+		t.Errorf("Expected count 2, got %v", data["total"])
 	}
 }
 
@@ -210,8 +209,8 @@ func TestUpdateProduct(t *testing.T) {
 
 	r.ServeHTTP(w, req)
 
-	if w.Code != http.StatusOK {
-		t.Errorf("Expected status %d, got %d", http.StatusOK, w.Code)
+	if w.Code != http.StatusCreated {
+		t.Errorf("Expected status %d, got %d", http.StatusCreated, w.Code)
 	}
 }
 

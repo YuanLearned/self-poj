@@ -1,12 +1,11 @@
 package handlers
 
 import (
-	"net/http"
-
 	"github.com/gin-gonic/gin"
 
 	"gin-demo/dal"
 	"gin-demo/internal/database"
+	"gin-demo/internal/response"
 )
 
 type CreateUserRequest struct {
@@ -24,96 +23,86 @@ type UpdateUserRequest struct {
 func CreateUser(c *gin.Context) {
 	var req CreateUserRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		response.BadRequest(c, err.Error())
 		return
 	}
 
 	userDAL := dal.NewUserDAL(database.GetClient())
 	user, err := userDAL.CreateUser(c.Request.Context(), req.Name, req.Email, req.Password, req.Age)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		response.InternalError(c, err)
 		return
 	}
 
-	c.JSON(http.StatusCreated, gin.H{
-		"message": "User created successfully",
-		"data":    user,
-	})
+	response.Created(c, user, "User created successfully")
 }
 
 func GetUser(c *gin.Context) {
 	id := c.Param("id")
 	if id == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "User ID is required"})
+		response.BadRequest(c, "User ID is required")
 		return
 	}
 
 	userDAL := dal.NewUserDAL(database.GetClient())
 	user, err := userDAL.GetUserByID(c.Request.Context(), id)
 	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+		response.NotFound(c, "User not found")
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data": user,
-	})
+	response.Success(c, user)
 }
 
 func ListUsers(c *gin.Context) {
 	userDAL := dal.NewUserDAL(database.GetClient())
 	users, err := userDAL.ListUsers(c.Request.Context())
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		response.InternalError(c, err)
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  users,
-		"count": len(users),
+	response.Success(c, gin.H{
+		"items": users,
+		"total": len(users),
 	})
 }
 
 func UpdateUser(c *gin.Context) {
 	id := c.Param("id")
 	if id == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "User ID is required"})
+		response.BadRequest(c, "User ID is required")
 		return
 	}
 
 	var req UpdateUserRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		response.BadRequest(c, err.Error())
 		return
 	}
 
 	userDAL := dal.NewUserDAL(database.GetClient())
 	user, err := userDAL.UpdateUser(c.Request.Context(), id, req.Name, req.Age)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		response.InternalError(c, err)
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"message": "User updated successfully",
-		"data":    user,
-	})
+	response.Created(c, user, "User updated successfully")
 }
 
 func DeleteUser(c *gin.Context) {
 	id := c.Param("id")
 	if id == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "User ID is required"})
+		response.BadRequest(c, "User ID is required")
 		return
 	}
 
 	userDAL := dal.NewUserDAL(database.GetClient())
 	if err := userDAL.DeleteUser(c.Request.Context(), id); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		response.InternalError(c, err)
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"message": "User deleted successfully",
-	})
+	response.SuccessWithMessage(c, "User deleted successfully")
 }
