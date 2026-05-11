@@ -14,6 +14,7 @@ import (
 	"gin-demo/ent"
 	"gin-demo/internal/database"
 	"gin-demo/internal/response"
+	"gin-demo/services/product"
 
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -37,53 +38,14 @@ func setupTestDB(t *testing.T) func() {
 	}
 }
 
-func TestCreateUser(t *testing.T) {
-	cleanup := setupTestDB(t)
-	defer cleanup()
-
-	r := gin.New()
-	r.POST("/api/v1/users", CreateUser)
-
-	reqBody := CreateUserRequest{
-		Name:     "John Doe",
-		Email:    "john@example.com",
-		Password: "password123",
-		Age:      25,
-	}
-	body, _ := json.Marshal(reqBody)
-
-	req := httptest.NewRequest(http.MethodPost, "/api/v1/users", bytes.NewBuffer(body))
-	req.Header.Set("Content-Type", "application/json")
-	w := httptest.NewRecorder()
-
-	r.ServeHTTP(w, req)
-
-	if w.Code != http.StatusCreated {
-		t.Errorf("Expected status %d, got %d", http.StatusCreated, w.Code)
-	}
-
-	var resp response.Response
-	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
-		t.Errorf("Failed to unmarshal response: %v", err)
-	}
-
-	if resp.Code != http.StatusCreated {
-		t.Errorf("Expected code %d, got %d", http.StatusCreated, resp.Code)
-	}
-
-	if resp.Message != "User created successfully" {
-		t.Errorf("Expected message 'User created successfully', got '%s'", resp.Message)
-	}
-}
-
 func TestCreateProduct(t *testing.T) {
 	cleanup := setupTestDB(t)
 	defer cleanup()
 
 	r := gin.New()
-	r.POST("/api/v1/products", CreateProduct)
+	r.POST("/api/v1/products", product.CreateProduct)
 
-	reqBody := CreateProductRequest{
+	reqBody := product.CreateProductRequest{
 		Name:        "Laptop",
 		Description: "High performance laptop",
 		Price:       999.99,
@@ -120,15 +82,15 @@ func TestGetProduct(t *testing.T) {
 	defer cleanup()
 
 	productDAL := dal.NewProductDAL(database.GetClient())
-	product, err := productDAL.CreateProduct(context.Background(), "Test Product", "Description", 99.99, 5)
+	testProduct, err := productDAL.CreateProduct(context.Background(), "Test Product", "Description", 99.99, 5)
 	if err != nil {
 		t.Fatalf("Failed to create test product: %v", err)
 	}
 
 	r := gin.New()
-	r.GET("/api/v1/products/:id", GetProduct)
+	r.GET("/api/v1/products/:id", product.GetProduct)
 
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/products/"+product.ID, nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/products/"+testProduct.ID, nil)
 	w := httptest.NewRecorder()
 
 	r.ServeHTTP(w, req)
@@ -153,7 +115,7 @@ func TestListProducts(t *testing.T) {
 	}
 
 	r := gin.New()
-	r.GET("/api/v1/products", ListProducts)
+	r.GET("/api/v1/products", product.ListProducts)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/products", nil)
 	w := httptest.NewRecorder()
@@ -189,21 +151,21 @@ func TestUpdateProduct(t *testing.T) {
 	defer cleanup()
 
 	productDAL := dal.NewProductDAL(database.GetClient())
-	product, err := productDAL.CreateProduct(context.Background(), "Original Name", "Description", 50.00, 5)
+	testProduct, err := productDAL.CreateProduct(context.Background(), "Original Name", "Description", 50.00, 5)
 	if err != nil {
 		t.Fatalf("Failed to create test product: %v", err)
 	}
 
 	r := gin.New()
-	r.PUT("/api/v1/products/:id", UpdateProduct)
+	r.PUT("/api/v1/products/:id", product.UpdateProduct)
 
-	reqBody := UpdateProductRequest{
+	reqBody := product.UpdateProductRequest{
 		Name:  "Updated Name",
 		Price: 75.00,
 	}
 	body, _ := json.Marshal(reqBody)
 
-	req := httptest.NewRequest(http.MethodPut, "/api/v1/products/"+product.ID, bytes.NewBuffer(body))
+	req := httptest.NewRequest(http.MethodPut, "/api/v1/products/"+testProduct.ID, bytes.NewBuffer(body))
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
 
@@ -219,15 +181,15 @@ func TestDeleteProduct(t *testing.T) {
 	defer cleanup()
 
 	productDAL := dal.NewProductDAL(database.GetClient())
-	product, err := productDAL.CreateProduct(context.Background(), "To Delete", "Description", 10.00, 1)
+	testProduct, err := productDAL.CreateProduct(context.Background(), "To Delete", "Description", 10.00, 1)
 	if err != nil {
 		t.Fatalf("Failed to create test product: %v", err)
 	}
 
 	r := gin.New()
-	r.DELETE("/api/v1/products/:id", DeleteProduct)
+	r.DELETE("/api/v1/products/:id", product.DeleteProduct)
 
-	req := httptest.NewRequest(http.MethodDelete, "/api/v1/products/"+product.ID, nil)
+	req := httptest.NewRequest(http.MethodDelete, "/api/v1/products/"+testProduct.ID, nil)
 	w := httptest.NewRecorder()
 
 	r.ServeHTTP(w, req)
