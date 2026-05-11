@@ -10,7 +10,7 @@ import (
 	"gin-demo/internal/response"
 )
 
-func GetErrorCodes(c *gin.Context) {
+func GetAllCodes(c *gin.Context) {
 	acceptLang := c.GetHeader("Accept-Language")
 	lang := i18n.ZhCN
 

@@ -11,7 +11,7 @@ import (
 	"gin-demo/internal/i18n"
 )
 
-func DownloadErrorCodes(c *gin.Context) {
+func ExportCodes(c *gin.Context) {
 	acceptLang := c.GetHeader("Accept-Language")
 	lang := i18n.ZhCN
 	filename := "error-codes-zh-CN.json"
