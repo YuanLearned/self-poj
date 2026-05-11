@@ -1,0 +1,43 @@
+{
+    "name": "Go 1.26 Development Container",
+    "build": {
+        "dockerfile": "Dockerfile",
+        "context": ".."
+    },
+    "workspaceFolder": "/workspace",
+    "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
+    "runArgs": [
+        "--name", "gin-ent-dev",
+        "--env", "GOPATH=/go",
+        "--env", "GIN_MODE=debug",
+        "--env", "SERVER_ADDRESS=0.0.0.0:8080"
+    ],
+    "extensions": [
+        "golang.go",
+        "editorconfig.editorconfig",
+        "ms-azuretools.vscode-docker",
+        "redhat.vscode-yaml"
+    ],
+    "settings": {
+        "go.gopath": "/go",
+        "go.goroot": "/usr/local/go",
+        "go.useLanguageServer": true,
+        "go.delveConfig": {
+            "dlvPath": "/go/bin/dlv"
+        },
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "golang.go",
+        "[go]": {
+            "editor.formatOnSave": true,
+            "editor.defaultFormatter": "golang.go"
+        }
+    },
+    "forwardPorts": [8080],
+    "portsAttributes": {
+        "8080": {
+            "label": "Gin Server",
+            "onAutoForward": "openPreview"
+        }
+    },
+    "postCreateCommand": "go install github.com/go-delve/delve/cmd/dlv@latest && go install honnef.co/go/tools/cmd/staticcheck@latest && go mod tidy && go mod vendor"
+}
