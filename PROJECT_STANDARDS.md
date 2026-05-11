@@ -151,20 +151,50 @@ snowflakeID := idgen.NewSnowflakeID()
 
 ### 6.1 Schema 定义
 - 实体 Schema 放在 `ent/schema/` 目录
-- 主键类型使用 `field.String()`（UUID）
+- 主键类型使用 `field.String()`（UUID v7）
+- 使用 `DefaultFunc` 配置默认值生成函数
 - 使用 `Annotations` 配置实体属性
 
 ### 6.2 代码生成
+
+**生成命令：**
 ```bash
+# 方式一：使用 go generate
 go generate ./ent
+
+# 方式二：直接运行 entc
+go run -mod=vendor entgo.io/ent/cmd/ent generate ./ent/schema
 ```
+
+**配置文件：**
+- `ent/generate.go` - go generate 入口文件
+- `ent/entc.go` - 自定义代码生成配置（可选）
+
+**生成的文件结构：**
+```
+ent/
+├── client.go       # Ent 客户端
+├── user.go         # User 实体方法
+├── product.go      # Product 实体方法
+├── schema/         # Schema 定义（手动编写）
+│   ├── user.go
+│   └── product.go
+├── generate.go     # 代码生成入口
+└── entc.go         # 自定义生成配置
+```
+
+**注意事项：**
 - 修改 Schema 后必须重新生成代码
 - 生成的代码不应手动修改
+- 如需自定义生成行为，修改 `entc.go`
 
 ### 6.3 DAL 层封装
 - DAL 层封装 Ent 查询逻辑
 - 提供简洁的业务接口
 - 统一错误处理
+
+### 6.4 官方文档
+参考 ent 官方文档：[https://entgo.io/zh/docs/getting-started/](https://entgo.io/zh/docs/getting-started/)
 
 ## 7. 错误处理规范
 
