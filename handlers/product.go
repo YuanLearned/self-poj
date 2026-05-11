@@ -1,12 +1,10 @@
 package handlers
 
 import (
-	"errors"
-
 	"github.com/gin-gonic/gin"
 
+	apperrors "gin-demo/internal/errors"
 	"gin-demo/dal"
-	"gin-demo/internal/code"
 	"gin-demo/internal/database"
 	"gin-demo/internal/response"
 )
@@ -34,7 +32,8 @@ func CreateProduct(c *gin.Context) {
 	productDAL := dal.NewProductDAL(database.GetClient())
 	product, err := productDAL.CreateProduct(c.Request.Context(), req.Name, req.Description, req.Price, req.Stock)
 	if err != nil {
-		response.InternalErrorWithCode(c, code.ProductCreateFailed)
+		appErr := apperrors.WrapProductCreateError(err)
+		response.InternalServerError(c, appErr)
 		return
 	}
 
@@ -44,14 +43,21 @@ func CreateProduct(c *gin.Context) {
 func GetProduct(c *gin.Context) {
 	id := c.Param("id")
 	if id == "" {
-		response.Error(c, code.MissingParameter)
+		appErr := apperrors.New(400, "缺少产品ID参数")
+		response.AppError(c, appErr)
 		return
 	}
 
 	productDAL := dal.NewProductDAL(database.GetClient())
 	product, err := productDAL.GetProductByID(c.Request.Context(), id)
 	if err != nil {
-		response.NotFoundWithCode(c, code.ProductNotFound)
+		if apperrors.IsNotFound(err) {
+			appErr := apperrors.WrapProductNotFoundError(id)
+			response.AppError(c, appErr)
+			return
+		}
+		appErr := apperrors.WrapUserError(err, "获取产品")
+		response.InternalServerError(c, appErr)
 		return
 	}
 
@@ -62,7 +68,8 @@ func ListProducts(c *gin.Context) {
 	productDAL := dal.NewProductDAL(database.GetClient())
 	products, err := productDAL.ListProducts(c.Request.Context())
 	if err != nil {
-		response.InternalErrorWithCode(c, code.ProductNotFound)
+		appErr := apperrors.WrapUserError(err, "查询产品列表")
+		response.InternalServerError(c, appErr)
 		return
 	}
 
@@ -75,7 +82,8 @@ func ListProducts(c *gin.Context) {
 func UpdateProduct(c *gin.Context) {
 	id := c.Param("id")
 	if id == "" {
-		response.Error(c, code.MissingParameter)
+		appErr := apperrors.New(400, "缺少产品ID参数")
+		response.AppError(c, appErr)
 		return
 	}
 
@@ -88,11 +96,8 @@ func UpdateProduct(c *gin.Context) {
 	productDAL := dal.NewProductDAL(database.GetClient())
 	product, err := productDAL.UpdateProduct(c.Request.Context(), id, req.Name, req.Price, req.Stock)
 	if err != nil {
-		if errors.Is(err, dal.ErrProductNotFound) {
-			response.NotFoundWithCode(c, code.ProductNotFound)
-			return
-		}
-		response.InternalErrorWithCode(c, code.ProductUpdateFailed)
+		appErr := apperrors.WrapProductUpdateError(err)
+		response.InternalServerError(c, appErr)
 		return
 	}
 
@@ -102,17 +107,15 @@ func UpdateProduct(c *gin.Context) {
 func DeleteProduct(c *gin.Context) {
 	id := c.Param("id")
 	if id == "" {
-		response.Error(c, code.MissingParameter)
+		appErr := apperrors.New(400, "缺少产品ID参数")
+		response.AppError(c, appErr)
 		return
 	}
 
 	productDAL := dal.NewProductDAL(database.GetClient())
 	if err := productDAL.DeleteProduct(c.Request.Context(), id); err != nil {
-		if errors.Is(err, dal.ErrProductNotFound) {
-			response.NotFoundWithCode(c, code.ProductNotFound)
-			return
-		}
-		response.InternalErrorWithCode(c, code.ProductDeleteFailed)
+		appErr := apperrors.WrapProductDeleteError(err)
+		response.InternalServerError(c, appErr)
 		return
 	}
 
