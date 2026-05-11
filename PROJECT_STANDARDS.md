@@ -269,12 +269,12 @@ c.JSON(http.StatusBadRequest, gin.H{
 
 | 文件 | 说明 |
 |------|------|
-| `docker-compose.yml` | Docker Compose 配置，定义服务和容器网络 |
-| `Dockerfile.Base` | 基础镜像构建文件，预装 Go 工具链和开发工具 |
+| `.devcontainer/docker-compose.yml` | Docker Compose 配置，定义服务和容器网络 |
+| `.devcontainer/Dockerfile.Base` | 基础镜像构建文件，预装 Go 工具链和开发工具 |
 | `.devcontainer/Dockerfile` | Dev Container 镜像构建文件，基于 Dockerfile.Base |
 | `.devcontainer/devcontainer.json` | Dev Container 配置，定义容器环境和 VS Code 设置 |
 | `.devcontainer/.dockerignore` | Docker 构建忽略文件 |
-| `Dockerfile.Base.dockerignore` | 基础镜像构建忽略文件 |
+| `.devcontainer/Dockerfile.Base.dockerignore` | 基础镜像构建忽略文件 |
 
 ### 13.3 容器环境特性
 - **基础镜像**: `golang:1.26-bookworm`
@@ -316,17 +316,16 @@ c.JSON(http.StatusBadRequest, gin.H{
 **方式二：Docker Compose 命令行（需先构建基础镜像）**
 ```bash
 # 1. 先构建基础镜像（首次或更新基础工具时执行）
-docker-compose build base
-docker tag gin-ent-base:latest gin-ent-base:latest
+docker-compose -f .devcontainer/docker-compose.yml build base
 
 # 2. 启动开发容器
-docker-compose up -d
+docker-compose -f .devcontainer/docker-compose.yml up -d
 
 # 3. 进入容器
-docker-compose exec app bash
+docker-compose -f .devcontainer/docker-compose.yml exec app bash
 
 # 4. 停止容器
-docker-compose down
+docker-compose -f .devcontainer/docker-compose.yml down
 ```
 
 ### 13.5 容器内开发命令

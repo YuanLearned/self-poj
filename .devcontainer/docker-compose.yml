@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  base:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile.Base
+    image: gin-ent-base:latest
+    profiles:
+      - build-base
+
+  app:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+    container_name: gin-ent-dev
+    network_mode: host
+    volumes:
+      - ..:/workspace:cached
+      - go-cache:/go/pkg/mod
+    environment:
+      - GOPATH=/go
+      - GIN_MODE=debug
+      - SERVER_ADDRESS=0.0.0.0:8080
+    tty: true
+    stdin_open: true
+
+volumes:
+  go-cache:
+    driver: local
