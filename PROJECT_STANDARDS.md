@@ -259,6 +259,76 @@ c.JSON(http.StatusBadRequest, gin.H{
 - 防止 SQL 注入、XSS 等攻击
 - 使用 Gin 的 binding 进行参数验证
 
+## 13. 容器开发规范
+
+### 13.1 开发环境要求
+本项目使用 **Docker** + **VS Code Remote-Containers** 进行容器化开发，确保开发环境一致性。
+
+### 13.2 配置文件
+项目已配置 `.devcontainer/` 目录：
+
+| 文件 | 说明 |
+|------|------|
+| `.devcontainer/devcontainer.json` | Dev Container 配置，定义容器环境和 VS Code 设置 |
+| `.devcontainer/Dockerfile` | 容器镜像构建文件，基于 `golang:1.26-bookworm` |
+| `.devcontainer/.dockerignore` | Docker 构建忽略文件 |
+
+### 13.3 容器环境特性
+- **基础镜像**: `golang:1.26-bookworm`
+- **Go 版本**: 1.26
+- **环境变量**:
+  - `GOPATH=/go`
+  - `GIN_MODE=debug`
+  - `SERVER_ADDRESS=0.0.0.0:8080`
+- **自动安装工具**:
+  - Delve 调试器 (`dlv`)
+  - Staticcheck 静态分析工具
+- **端口转发**: 8080 端口自动转发
+
+### 13.4 开始容器开发
+
+**前置条件：**
+1. 安装 [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+2. 安装 VS Code [Remote - Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) 扩展
+
+**启动方式：**
+1. 打开 VS Code，打开项目目录
+2. 按 `Ctrl+Shift+P` 打开命令面板
+3. 选择 **"Remote-Containers: Reopen in Container"**
+4. 等待容器构建完成（首次构建可能需要几分钟）
+
+### 13.5 容器内开发命令
+
+```bash
+# 编译项目
+go build -mod=vendor -o app ./cmd
+
+# 运行测试
+go test -mod=vendor ./...
+
+# 启动开发服务器
+go run -mod=vendor ./cmd
+
+# 安装依赖
+go mod tidy && go mod vendor
+
+# 代码格式化
+go fmt ./...
+
+# 静态分析
+staticcheck ./...
+
+# 启动调试（VS Code F5）
+# 调试配置已在容器中自动配置
+```
+
+### 13.6 容器开发注意事项
+- ✅ 代码修改会自动同步到容器内
+- ✅ 容器内安装的工具不会影响本地环境
+- ⚠️ 首次构建容器可能需要较长时间下载依赖
+- ⚠️ 确保 Docker Desktop 已启动
+- ⚠️ `.git/`、`vendor/` 目录不会被复制到容器镜像中
+
 ---
 
 **⚠️ 重要提醒：**
@@ -266,3 +336,4 @@ c.JSON(http.StatusBadRequest, gin.H{
 - 确保 `go build` 和 `go test` 都通过后再提交
 - 遵循以上规范，确保代码质量和项目稳定性
 - **依赖包的添加必须单独提交**，不与业务代码混合
+- **推荐使用容器环境进行开发**，确保环境一致性
