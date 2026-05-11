@@ -2,10 +2,12 @@ package response
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 
 	"gin-demo/internal/code"
+	"gin-demo/internal/i18n"
 )
 
 type Response struct {
@@ -15,10 +17,27 @@ type Response struct {
 	Error   string      `json:"error,omitempty"`
 }
 
+func getLanguage(c *gin.Context) i18n.Language {
+	acceptLang := c.GetHeader("Accept-Language")
+	if acceptLang == "" {
+		return i18n.ZhCN
+	}
+
+	acceptLang = strings.ToLower(acceptLang)
+	if strings.Contains(acceptLang, "zh") {
+		return i18n.ZhCN
+	}
+	if strings.Contains(acceptLang, "en") {
+		return i18n.EnUS
+	}
+
+	return i18n.ZhCN
+}
+
 func Success(c *gin.Context, data interface{}) {
 	c.JSON(http.StatusOK, Response{
 		Code:    http.StatusOK,
-		Message: "success",
+		Message: i18n.Get("success", getLanguage(c)),
 		Data:    data,
 	})
 }
@@ -38,7 +57,7 @@ func BadRequest(c *gin.Context, err error) {
 	}
 	c.JSON(http.StatusBadRequest, Response{
 		Code:    http.StatusBadRequest,
-		Message: "bad request",
+		Message: i18n.Get("bad_request", getLanguage(c)),
 		Error:   errMsg,
 	})
 }
@@ -46,7 +65,7 @@ func BadRequest(c *gin.Context, err error) {
 func Error(c *gin.Context, errCode code.Codes) {
 	c.JSON(http.StatusBadRequest, Response{
 		Code:    errCode.Code(),
-		Message: errCode.Message(),
+		Message: errCode.Localize(getLanguage(c)),
 	})
 }
 
@@ -60,7 +79,7 @@ func NotFound(c *gin.Context, message string) {
 func NotFoundWithCode(c *gin.Context, errCode code.Codes) {
 	c.JSON(http.StatusNotFound, Response{
 		Code:    errCode.Code(),
-		Message: errCode.Message(),
+		Message: errCode.Localize(getLanguage(c)),
 	})
 }
 
@@ -71,7 +90,7 @@ func InternalError(c *gin.Context, err error) {
 	}
 	c.JSON(http.StatusInternalServerError, Response{
 		Code:    http.StatusInternalServerError,
-		Message: "internal server error",
+		Message: i18n.Get("internal_error", getLanguage(c)),
 		Error:   errMsg,
 	})
 }
@@ -79,7 +98,7 @@ func InternalError(c *gin.Context, err error) {
 func InternalErrorWithCode(c *gin.Context, errCode code.Codes) {
 	c.JSON(http.StatusInternalServerError, Response{
 		Code:    errCode.Code(),
-		Message: errCode.Message(),
+		Message: errCode.Localize(getLanguage(c)),
 	})
 }
 

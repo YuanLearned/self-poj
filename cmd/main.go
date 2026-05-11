@@ -6,6 +6,7 @@ import (
 
 	"gin-demo/config"
 	"gin-demo/internal/database"
+	"gin-demo/internal/i18n"
 	"gin-demo/router"
 )
 
@@ -17,6 +18,8 @@ func main() {
 	if err != nil {
 		log.Fatalf("Failed to load config: %v", err)
 	}
+
+	i18n.Setup()
 
 	_, err = database.InitWithDSN()
 	if err != nil {
