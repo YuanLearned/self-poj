@@ -8,7 +8,7 @@ import (
 )
 
 func SetupRouter(cfg *config.Config) *gin.Engine {
-	if cfg.Mode == "release" {
+	if cfg.Server.Mode == "release" {
 		gin.SetMode(gin.ReleaseMode)
 	}
 

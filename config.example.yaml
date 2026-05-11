@@ -1,0 +1,10 @@
+server:
+  address: ":8080"
+  mode: "release"
+
+database:
+  driver: "sqlite3"
+  dsn: "file:ent?mode=memory&cache=shared&_fk=1"
+
+log:
+  level: "info"

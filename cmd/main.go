@@ -1,6 +1,7 @@
 package main
 
 import (
+	"flag"
 	"log"
 
 	"gin-demo/config"
@@ -9,9 +10,15 @@ import (
 )
 
 func main() {
-	cfg := config.LoadConfig()
+	configPath := flag.String("config", "", "path to config file")
+	flag.Parse()
 
-	_, err := database.InitWithDSN()
+	cfg, err := config.LoadConfig(*configPath)
+	if err != nil {
+		log.Fatalf("Failed to load config: %v", err)
+	}
+
+	_, err = database.InitWithDSN()
 	if err != nil {
 		log.Fatalf("Failed to initialize database: %v", err)
 	}
@@ -21,8 +28,8 @@ func main() {
 
 	r := router.SetupRouter(cfg)
 
-	log.Printf("Server starting on %s", cfg.ServerAddress)
-	if err := r.Run(cfg.ServerAddress); err != nil {
+	log.Printf("Server starting on %s", cfg.Server.Address)
+	if err := r.Run(cfg.Server.Address); err != nil {
 		log.Fatalf("Failed to start server: %v", err)
 	}
 }
