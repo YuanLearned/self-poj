@@ -1,0 +1,17 @@
+package entc
+
+import (
+	"log"
+
+	"entgo.io/ent/entc"
+	"entgo.io/ent/entc/gen"
+)
+
+func main() {
+	err := entc.Generate("./schema", &gen.Config{
+		Target: "./",
+	})
+	if err != nil {
+		log.Fatalf("running ent codegen: %v", err)
+	}
+}
