@@ -30,5 +30,5 @@
             "onAutoForward": "openPreview"
         }
     },
-    "postCreateCommand": "go mod tidy && go mod vendor"
+    "postCreateCommand": "[ -d vendor ] || (go mod tidy && go mod vendor)"
 }
