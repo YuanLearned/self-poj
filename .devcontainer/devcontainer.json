@@ -39,5 +39,5 @@
             "onAutoForward": "openPreview"
         }
     },
-    "postCreateCommand": "go install github.com/go-delve/delve/cmd/dlv@latest && go install honnef.co/go/tools/cmd/staticcheck@latest && go mod tidy && go mod vendor"
+    "postCreateCommand": "go mod tidy && go mod vendor"
 }
