@@ -1,17 +1,8 @@
 {
     "name": "Go 1.26 Development Container",
-    "build": {
-        "dockerfile": "Dockerfile",
-        "context": ".."
-    },
+    "dockerComposeFile": ["../docker-compose.yml"],
+    "service": "app",
     "workspaceFolder": "/workspace",
-    "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
-    "runArgs": [
-        "--name", "gin-ent-dev",
-        "--env", "GOPATH=/go",
-        "--env", "GIN_MODE=debug",
-        "--env", "SERVER_ADDRESS=0.0.0.0:8080"
-    ],
     "extensions": [
         "golang.go",
         "editorconfig.editorconfig",
