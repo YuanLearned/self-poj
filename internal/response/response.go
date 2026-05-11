@@ -6,6 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	apperrors "gin-demo/internal/errors"
 	"gin-demo/internal/code"
 	"gin-demo/internal/i18n"
 )
@@ -15,6 +16,7 @@ type Response struct {
 	Message string      `json:"message"`
 	Data    interface{} `json:"data,omitempty"`
 	Error   string      `json:"error,omitempty"`
+	Stack   string      `json:"stack,omitempty"`
 }
 
 func getLanguage(c *gin.Context) i18n.Language {
@@ -69,6 +71,30 @@ func Error(c *gin.Context, errCode code.Codes) {
 	})
 }
 
+func AppError(c *gin.Context, err error) {
+	if err == nil {
+		return
+	}
+
+	if appErr, ok := err.(*apperrors.AppError); ok {
+		apperrors.LogError(err)
+
+		c.JSON(http.StatusBadRequest, Response{
+			Code:    appErr.Code,
+			Message: appErr.Message,
+			Error:   appErr.Message,
+			Stack:   appErr.Stack,
+		})
+		return
+	}
+
+	c.JSON(http.StatusInternalServerError, Response{
+		Code:    http.StatusInternalServerError,
+		Message: "internal server error",
+		Error:   err.Error(),
+	})
+}
+
 func NotFound(c *gin.Context, message string) {
 	c.JSON(http.StatusNotFound, Response{
 		Code:    http.StatusNotFound,
@@ -92,6 +118,30 @@ func InternalError(c *gin.Context, err error) {
 		Code:    http.StatusInternalServerError,
 		Message: i18n.Get("internal_error", getLanguage(c)),
 		Error:   errMsg,
+	})
+}
+
+func InternalServerError(c *gin.Context, err error) {
+	if err == nil {
+		return
+	}
+
+	if appErr, ok := err.(*apperrors.AppError); ok {
+		apperrors.LogError(err)
+
+		c.JSON(http.StatusInternalServerError, Response{
+			Code:    appErr.Code,
+			Message: appErr.Message,
+			Error:   appErr.Message,
+			Stack:   appErr.Stack,
+		})
+		return
+	}
+
+	c.JSON(http.StatusInternalServerError, Response{
+		Code:    http.StatusInternalServerError,
+		Message: "internal server error",
+		Error:   err.Error(),
 	})
 }
 
