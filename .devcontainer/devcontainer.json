@@ -7,7 +7,11 @@
         "golang.go",
         "editorconfig.editorconfig",
         "ms-azuretools.vscode-docker",
-        "redhat.vscode-yaml"
+        "redhat.vscode-yaml",
+        "eamodio.gitlens",
+        "donjayamanne.githistory",
+        "mhutchie.git-graph",
+        "github.vscode-pull-request-github"
     ],
     "settings": {
         "go.gopath": "/go",
@@ -21,7 +25,10 @@
         "[go]": {
             "editor.formatOnSave": true,
             "editor.defaultFormatter": "golang.go"
-        }
+        },
+        "git.autofetch": true,
+        "git.confirmSync": false,
+        "git.suggestSmartCommit": false
     },
     "forwardPorts": [8080],
     "portsAttributes": {
@@ -30,5 +37,6 @@
             "onAutoForward": "openPreview"
         }
     },
-    "postCreateCommand": "[ -d vendor ] || (go mod tidy && go mod vendor)"
+    "postCreateCommand": "[ -d vendor ] || (go mod tidy && go mod vendor)",
+    "postStartCommand": "git config --global --add safe.directory /workspace"
 }

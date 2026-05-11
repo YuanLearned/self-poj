@@ -433,9 +433,71 @@ staticcheck ./...
 # 调试配置已在容器中自动配置
 ```
 
-### 13.6 容器开发注意事项
+### 13.6 容器中的 Git 管理
+
+#### 13.6.1 Git 配置
+容器已预装 Git，可在容器中可以直接使用 git 命令进行版本控制。
+
+**Git 命令示例：
+```bash
+# 查看当前状态
+git status
+
+# 提交变更
+git add .
+git commit -m "feat: 新增功能"
+
+# 查看历史记录
+git log --oneline
+
+# 拉取更新
+git pull
+
+# 推送到远程仓库
+git push
+```
+
+#### 13.6.2 Git 配置说明
+- **Git 配置自动继承**：容器中可以继承主机的 Git 配置（用户名、邮箱等）
+- **Git 凭据继承**：容器中使用宿主机的 SSH 密钥和 Git 凭据
+- **安全目录配置**：容器启动时自动配置 `/workspace` 为安全目录
+
+#### 13.6.3 VS Code Git 扩展
+容器中已预装以下 Git 相关扩展：
+
+| 扩展 | 功能 |
+|------|------|
+| `eamodio.gitlens` | GitLens - 增强 Git 体验 |
+| `donjayamanne.githistory` | Git History - 查看 Git 历史 |
+| `mhutchie.git-graph` | Git Graph - Git 图形化查看 |
+| `github.vscode-pull-request-github` | GitHub Pull Requests - GitHub PR 管理 |
+
+#### 13.6.4 容器中的 Git 工作流
+
+**推荐工作流：**
+1. 在本地或容器中进行代码修改
+2. 代码修改会自动同步到容器内
+3. 在容器内使用 `git` 命令或 VS Code Git 界面提交变更
+4. 在容器或本地提交后，变更也会同步到主机
+5. 可以在容器内使用 `git push` 推送到远程仓库
+
+**在容器内使用 git：
+```bash
+# 在容器内查看 git 状态
+docker compose -f .devcontainer/docker-compose.yml exec app git status
+
+# 在容器内提交变更
+docker compose -f .devcontainer/docker-compose.yml exec app git add .
+docker compose -f .devcontainer/docker-compose.yml exec app git commit -m "提交信息"
+
+# 在容器内查看日志
+docker compose -f .devcontainer/docker-compose.yml exec app git log --oneline
+```
+
+### 13.7 容器开发注意事项
 - ✅ 代码修改会自动同步到容器内
 - ✅ 容器内安装的工具不会影响本地环境
+- ✅ Git 操作在容器和主机完全同步
 - ⚠️ 首次构建容器可能需要较长时间下载依赖
 - ⚠️ 确保 Docker Desktop 已启动
 - ⚠️ `.git/`、`vendor/` 目录不会被复制到容器镜像中
