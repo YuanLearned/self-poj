@@ -1,4 +1,4 @@
-package product
+package handlers
 
 import (
 	"errors"

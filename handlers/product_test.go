@@ -14,7 +14,6 @@ import (
 	"gin-demo/ent"
 	"gin-demo/internal/database"
 	"gin-demo/internal/response"
-	"gin-demo/services/product"
 
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -43,9 +42,9 @@ func TestCreateProduct(t *testing.T) {
 	defer cleanup()
 
 	r := gin.New()
-	r.POST("/api/v1/products", product.CreateProduct)
+	r.POST("/api/v1/products", CreateProduct)
 
-	reqBody := product.CreateProductRequest{
+	reqBody := CreateProductRequest{
 		Name:        "Laptop",
 		Description: "High performance laptop",
 		Price:       999.99,
@@ -88,7 +87,7 @@ func TestGetProduct(t *testing.T) {
 	}
 
 	r := gin.New()
-	r.GET("/api/v1/products/:id", product.GetProduct)
+	r.GET("/api/v1/products/:id", GetProduct)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/products/"+testProduct.ID, nil)
 	w := httptest.NewRecorder()
@@ -115,7 +114,7 @@ func TestListProducts(t *testing.T) {
 	}
 
 	r := gin.New()
-	r.GET("/api/v1/products", product.ListProducts)
+	r.GET("/api/v1/products", ListProducts)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/products", nil)
 	w := httptest.NewRecorder()
@@ -157,9 +156,9 @@ func TestUpdateProduct(t *testing.T) {
 	}
 
 	r := gin.New()
-	r.PUT("/api/v1/products/:id", product.UpdateProduct)
+	r.PUT("/api/v1/products/:id", UpdateProduct)
 
-	reqBody := product.UpdateProductRequest{
+	reqBody := UpdateProductRequest{
 		Name:  "Updated Name",
 		Price: 75.00,
 	}
@@ -187,7 +186,7 @@ func TestDeleteProduct(t *testing.T) {
 	}
 
 	r := gin.New()
-	r.DELETE("/api/v1/products/:id", product.DeleteProduct)
+	r.DELETE("/api/v1/products/:id", DeleteProduct)
 
 	req := httptest.NewRequest(http.MethodDelete, "/api/v1/products/"+testProduct.ID, nil)
 	w := httptest.NewRecorder()
