@@ -1,0 +1,13 @@
+.git/
+.vscode/
+vendor/
+cmd/
+config/
+dal/
+ent/
+handlers/
+internal/
+router/
+.DS_Store
+*.log
+*.exe
