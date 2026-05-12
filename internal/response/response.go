@@ -16,6 +16,7 @@ type Response struct {
 	Message string      `json:"message"`
 	Data    interface{} `json:"data,omitempty"`
 	Error   string      `json:"error,omitempty"`
+	Fields  interface{} `json:"fields,omitempty"`
 	Stack   string      `json:"stack,omitempty"`
 }
 
@@ -58,7 +59,7 @@ func BadRequest(c *gin.Context, err error) {
 		errMsg = err.Error()
 	}
 	c.JSON(http.StatusBadRequest, Response{
-		Code:    http.StatusBadRequest,
+		Code:    code.ValidationErrorCode,
 		Message: i18n.Get("bad_request", getLanguage(c)),
 		Error:   errMsg,
 	})
@@ -79,10 +80,16 @@ func AppError(c *gin.Context, err error) {
 	if appErr, ok := err.(*apperrors.AppError); ok {
 		apperrors.LogError(err)
 
-		c.JSON(http.StatusBadRequest, Response{
+		status := appErr.HTTPStatus
+		if status == 0 {
+			status = http.StatusBadRequest
+		}
+
+		c.JSON(status, Response{
 			Code:    appErr.Code,
 			Message: appErr.Message,
 			Error:   appErr.Message,
+			Fields:  appErr.Fields,
 			Stack:   appErr.Stack,
 		})
 		return
@@ -110,15 +117,7 @@ func NotFoundWithCode(c *gin.Context, errCode code.Codes) {
 }
 
 func InternalError(c *gin.Context, err error) {
-	errMsg := ""
-	if err != nil {
-		errMsg = err.Error()
-	}
-	c.JSON(http.StatusInternalServerError, Response{
-		Code:    http.StatusInternalServerError,
-		Message: i18n.Get("internal_error", getLanguage(c)),
-		Error:   errMsg,
-	})
+	InternalServerError(c, err)
 }
 
 func InternalServerError(c *gin.Context, err error) {
@@ -129,10 +128,16 @@ func InternalServerError(c *gin.Context, err error) {
 	if appErr, ok := err.(*apperrors.AppError); ok {
 		apperrors.LogError(err)
 
-		c.JSON(http.StatusInternalServerError, Response{
+		status := appErr.HTTPStatus
+		if status == 0 {
+			status = http.StatusInternalServerError
+		}
+
+		c.JSON(status, Response{
 			Code:    appErr.Code,
 			Message: appErr.Message,
 			Error:   appErr.Message,
+			Fields:  appErr.Fields,
 			Stack:   appErr.Stack,
 		})
 		return

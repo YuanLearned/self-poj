@@ -4,14 +4,17 @@ import (
 	"fmt"
 	"runtime"
 	"strings"
+
+	"gin-demo/internal/code"
 )
 
 type AppError struct {
-	Code      int      `json:"code"`
-	Message   string   `json:"message"`
-	Stack     string   `json:"stack,omitempty"`
-	CausedBy  error    `json:"-"`
-	Fields    Fields   `json:"fields,omitempty"`
+	Code       int      `json:"code"`
+	Message    string   `json:"message"`
+	HTTPStatus int      `json:"-"`
+	Stack      string   `json:"stack,omitempty"`
+	CausedBy   error    `json:"-"`
+	Fields     Fields   `json:"fields,omitempty"`
 }
 
 type Fields map[string]interface{}
@@ -40,41 +43,76 @@ func (e *AppError) WithFields(fields Fields) *AppError {
 	return e
 }
 
+func (e *AppError) WithStatus(status int) *AppError {
+	e.HTTPStatus = status
+	return e
+}
+
 func (e *AppError) WithStack() *AppError {
 	e.Stack = getStackTrace()
 	return e
 }
 
-func New(code int, message string) *AppError {
+func (e *AppError) WithFieldsAndStack(fields Fields) *AppError {
+	e.Fields = fields
+	e.Stack = getStackTrace()
+	return e
+}
+
+func FromCode(errCode int) *AppError {
+	msg := code.GetMessage(errCode)
 	return &AppError{
-		Code:    code,
-		Message: message,
-		Stack:   getStackTrace(),
+		Code:       errCode,
+		Message:    msg.ZH,
+		HTTPStatus: msg.HTTPStatus,
+		Stack:      getStackTrace(),
 	}
 }
 
-func Wrap(err error, code int, message string) *AppError {
-	if err == nil {
-		return New(code, message)
-	}
+func FromCodeWithFields(errCode int, fields Fields) *AppError {
+	msg := code.GetMessage(errCode)
 	return &AppError{
-		Code:     code,
-		Message:  message,
-		Stack:    getStackTrace(),
-		CausedBy: err,
+		Code:       errCode,
+		Message:    msg.ZH,
+		HTTPStatus: msg.HTTPStatus,
+		Fields:     fields,
+		Stack:      getStackTrace(),
 	}
 }
 
-func WrapWithFields(err error, code int, message string, fields Fields) *AppError {
+func New(errCode int, message string) *AppError {
+	return &AppError{
+		Code:       errCode,
+		Message:    message,
+		HTTPStatus: code.HTTPStatus(errCode),
+		Stack:      getStackTrace(),
+	}
+}
+
+func Wrap(err error, errCode int, message string) *AppError {
 	if err == nil {
-		return New(code, message).WithFields(fields)
+		return New(errCode, message)
 	}
 	return &AppError{
-		Code:     code,
-		Message:  message,
-		Stack:    getStackTrace(),
-		CausedBy: err,
-		Fields:   fields,
+		Code:       errCode,
+		Message:    message,
+		HTTPStatus: code.HTTPStatus(errCode),
+		Stack:      getStackTrace(),
+		CausedBy:   err,
+	}
+}
+
+func WrapWithFields(err error, errCode int, message string, fields Fields) *AppError {
+	if err == nil {
+		return New(errCode, message).WithFields(fields)
+	}
+	return &AppError{
+		Code:       errCode,
+		Message:    message,
+		HTTPStatus: code.HTTPStatus(errCode),
+		Stack:      getStackTrace(),
+		CausedBy:   err,
+		Fields:     fields,
 	}
 }
 

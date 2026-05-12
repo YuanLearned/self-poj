@@ -32,6 +32,29 @@ func IsValidationError(err error) bool {
 		contains(errMsg, "validation")
 }
 
+func IsTimeout(err error) bool {
+	if err == nil {
+		return false
+	}
+
+	errMsg := err.Error()
+	return contains(errMsg, "timeout") ||
+		contains(errMsg, "context deadline exceeded") ||
+		contains(errMsg, "i/o timeout")
+}
+
+func IsDatabaseError(err error) bool {
+	if err == nil {
+		return false
+	}
+
+	errMsg := err.Error()
+	return contains(errMsg, "sql") ||
+		contains(errMsg, "database") ||
+		contains(errMsg, "connection") ||
+		contains(errMsg, "driver")
+}
+
 func contains(s, substr string) bool {
 	return len(s) >= len(substr) && containsHelper(s, substr)
 }
