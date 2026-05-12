@@ -31,6 +31,11 @@ tasks:
     cmds:
       - go generate ./ent
 
+  swagger:
+    desc: 生成 Swagger 文档
+    cmds:
+      - swag init -g cmd/main.go -o docs
+
   fmt:
     desc: 格式化代码
     cmds:
@@ -96,6 +101,7 @@ tasks:
     cmds:
       - task: tidy
       - task: generate
+      - task: swagger
       - task: fmt
       - task: vet
       - task: test
