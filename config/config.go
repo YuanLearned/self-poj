@@ -24,10 +24,33 @@ type DatabaseConfig struct {
 }
 
 type LogConfig struct {
-	Level string `mapstructure:"level"`
+	Enabled         bool              `mapstructure:"enabled"`
+	Level           string            `mapstructure:"level"`
+	ServiceName     string            `mapstructure:"service_name"`
+	Environment     string            `mapstructure:"environment"`
+	FilteredPaths   []string          `mapstructure:"filtered_paths"`
+	FilteredPrefix  []string          `mapstructure:"filtered_prefix"`
+	AsyncBufferSize int               `mapstructure:"async_buffer_size"`
+	ClickHouse      ClickHouseConfig  `mapstructure:"clickhouse"`
+}
+
+type ClickHouseConfig struct {
+	Host     string `mapstructure:"host"`
+	Port     int    `mapstructure:"port"`
+	User     string `mapstructure:"user"`
+	Password string `mapstructure:"password"`
+	Database string `mapstructure:"database"`
+	Debug    bool   `mapstructure:"debug"`
 }
 
 var globalConfig *Config
+var GlobalLogConfig = &LogConfig{
+	Enabled:         true,
+	Level:         "info",
+	ServiceName:  "gin-app",
+	Environment:  "development",
+	AsyncBufferSize: 1000,
+}
 
 func LoadConfig(configPath string) (*Config, error) {
 	v := viper.New()
@@ -61,6 +84,7 @@ func LoadConfig(configPath string) (*Config, error) {
 	}
 
 	globalConfig = &cfg
+	GlobalLogConfig = &cfg.Log
 	return &cfg, nil
 }
 
@@ -69,7 +93,19 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("server.mode", "debug")
 	v.SetDefault("database.driver", "sqlite3")
 	v.SetDefault("database.dsn", "file:ent?mode=memory&cache=shared&_fk=1")
+	v.SetDefault("log.enabled", true)
 	v.SetDefault("log.level", "info")
+	v.SetDefault("log.service_name", "gin-app")
+	v.SetDefault("log.environment", "development")
+	v.SetDefault("log.filtered_paths", []string{})
+	v.SetDefault("log.filtered_prefix", []string{"/api/v1/codes"})
+	v.SetDefault("log.async_buffer_size", 1000)
+	v.SetDefault("log.clickhouse.host", "localhost")
+	v.SetDefault("log.clickhouse.port", 9000)
+	v.SetDefault("log.clickhouse.user", "admin")
+	v.SetDefault("log.clickhouse.password", "admin123")
+	v.SetDefault("log.clickhouse.database", "gin_logs")
+	v.SetDefault("log.clickhouse.debug", false)
 }
 
 func GetConfig() *Config {

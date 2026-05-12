@@ -4,7 +4,22 @@ server:
 
 database:
   driver: "sqlite3"
-  dsn: "file:ent?mode=memory&cache=shared&_fk=1"
+  dsn: ":memory:?_fk=1"
 
 log:
+  enabled: true
   level: "info"
+  service_name: "gin-app"
+  environment: "development"
+  async_buffer_size: 1000
+  filtered_paths:
+    - "/health"
+  filtered_prefix:
+    - "/api/v1/codes"
+  clickhouse:
+    host: "localhost"
+    port: 9000
+    user: "admin"
+    password: "admin123"
+    database: "gin_logs"
+    debug: false

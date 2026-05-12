@@ -1,9 +1,12 @@
 package bootstrap
 
 import (
+	"log"
+
 	"gin-demo/config"
 	"gin-demo/internal/database"
 	"gin-demo/internal/i18n"
+	"gin-demo/internal/logger"
 )
 
 type Config = config.Config
@@ -30,7 +33,7 @@ func (b *Bootstrap) LoadConfig(configPath string) *Bootstrap {
 }
 
 func (b *Bootstrap) InitDatabase() error {
-	db, err := database.InitWithDSN()
+	db, err := database.InitWithConfig(b.config)
 	if err != nil {
 		return err
 	}
@@ -46,6 +49,41 @@ func (b *Bootstrap) InitDatabase() error {
 func (b *Bootstrap) InitI18n() *Bootstrap {
 	i18n.Setup()
 	return b
+}
+
+func (b *Bootstrap) InitLogger() error {
+	if !b.config.Log.Enabled {
+		log.Println("Logger is disabled")
+		return nil
+	}
+
+	chClient, err := logger.NewClickHouseClient(
+		b.config.Log.ClickHouse,
+		b.config.Log.AsyncBufferSize,
+	)
+	if err != nil {
+		return err
+	}
+
+	svc, err := logger.NewLogService(chClient, b.config.Log.AsyncBufferSize)
+	if err != nil {
+		return err
+	}
+
+	svc.Start()
+	b.cleanup = append(b.cleanup, func() {
+		svc.Stop()
+		chClient.Stop()
+	})
+
+	log.Println("Logger initialized successfully")
+	return nil
+}
+
+func (b *Bootstrap) CleanupLogger() {
+	for _, fn := range b.cleanup {
+		fn()
+	}
 }
 
 func (b *Bootstrap) GetConfig() *config.Config {

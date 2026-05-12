@@ -4,8 +4,9 @@ import (
 	"context"
 	"fmt"
 	"log"
-	"os"
+	"strings"
 
+	"gin-demo/config"
 	"gin-demo/ent"
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -17,12 +18,16 @@ type Database struct {
 var DB *Database
 
 func Init(dsn string) (*Database, error) {
-	// 在 DSN 中添加 _fk=1 启用外键支持
+	// 确保 DSN 包含 _fk=1 启用外键支持
 	dsnWithFK := dsn
-	if dsn != "" && dsn != ":memory:" {
-		dsnWithFK = dsn + "?_fk=1"
-	} else {
+	if dsn == "" || dsn == ":memory:" {
 		dsnWithFK = ":memory:?_fk=1"
+	} else if !strings.Contains(dsn, "_fk=") {
+		if strings.Contains(dsn, "?") {
+			dsnWithFK = dsn + "&_fk=1"
+		} else {
+			dsnWithFK = dsn + "?_fk=1"
+		}
 	}
 	client, err := ent.Open("sqlite3", dsnWithFK)
 	if err != nil {
@@ -40,12 +45,17 @@ func Init(dsn string) (*Database, error) {
 	return DB, nil
 }
 
+func InitWithConfig(cfg *config.Config) (*Database, error) {
+	return Init(cfg.Database.DSN)
+}
+
 func InitWithDSN() (*Database, error) {
-	dsn := os.Getenv("DATABASE_URL")
-	if dsn == "" {
-		dsn = "./gin-demo.db"
+	cfg := config.GetConfig()
+	if cfg != nil {
+		return InitWithConfig(cfg)
 	}
-	return Init(dsn)
+	// 降级为默认
+	return Init("file:ent?mode=memory&cache=shared&_fk=1")
 }
 
 func Close() error {
