@@ -1,4 +1,4 @@
-FROM python:3.14-bookworm
+FROM golang:1.26-bookworm
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -11,9 +11,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
-RUN curl -fsSL https://go.dev/dl/go1.26.0.linux-amd64.tar.gz | tar -C /usr/local -xzf - && \
-    ln -s /usr/local/go/bin/go /usr/local/bin/go && \
-    ln -s /usr/local/go/bin/gofmt /usr/local/bin/gofmt
+RUN curl -fsSL https://www.python.org/ftp/python/3.14.0/Python-3.14.0.tgz | tar -xzf - -C /tmp && \
+    cd /tmp/Python-3.14.0 && \
+    ./configure --enable-optimizations --prefix=/usr/local && \
+    make -j$(nproc) && \
+    make altinstall && \
+    cd / && rm -rf /tmp/Python-3.14.0
+
+RUN ln -s /usr/local/bin/python3.14 /usr/local/bin/python && \
+    ln -s /usr/local/bin/pip3.14 /usr/local/bin/pip
 
 ENV GOPATH=/go
 ENV PATH=$GOPATH/bin:/usr/local/go/bin:$PATH:/root/.local/bin
