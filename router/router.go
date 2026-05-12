@@ -58,6 +58,35 @@ func SetupRouter(cfg *config.Config) *gin.Engine {
 			logs.GET("/trace/:trace_id", handlers.GetLogByTraceID)
 			logs.GET("/errors", handlers.GetErrorLogs)
 		}
+
+		apikeys := api.Group("/apikeys")
+		{
+			apikeys.POST("", handlers.CreateAPIKey)
+			apikeys.GET("", handlers.ListAPIKeys)
+			apikeys.GET("/:id", handlers.GetAPIKey)
+			apikeys.PUT("/:id", handlers.UpdateAPIKey)
+			apikeys.DELETE("/:id", handlers.DeleteAPIKey)
+		}
+
+		models := api.Group("/models")
+		{
+			models.POST("", handlers.CreateModel)
+			models.GET("", handlers.ListModels)
+			models.GET("/:id", handlers.GetModel)
+			models.PUT("/:id", handlers.UpdateModel)
+			models.DELETE("/:id", handlers.DeleteModel)
+		}
+
+		conversations := api.Group("/conversations")
+		{
+			conversations.POST("", handlers.CreateConversation)
+			conversations.GET("", handlers.ListConversations)
+			conversations.GET("/:id", handlers.GetConversation)
+			conversations.PUT("/:id", handlers.UpdateConversation)
+			conversations.DELETE("/:id", handlers.DeleteConversation)
+			conversations.GET("/:id/messages", handlers.GetConversationMessages)
+			conversations.POST("/:id/chat", handlers.Chat)
+		}
 	}
 
 	return r
