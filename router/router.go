@@ -2,9 +2,14 @@ package router
 
 import (
 	"github.com/gin-gonic/gin"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
+
+	_ "gin-demo/docs"
 
 	"gin-demo/config"
 	"gin-demo/handlers"
+	"gin-demo/middleware"
 )
 
 func SetupRouter(cfg *config.Config) *gin.Engine {
@@ -12,9 +17,15 @@ func SetupRouter(cfg *config.Config) *gin.Engine {
 		gin.SetMode(gin.ReleaseMode)
 	}
 
-	r := gin.Default()
+	r := gin.New()
+	r.Use(gin.Recovery())
+
+	if cfg.Log.Enabled {
+		r.Use(middleware.RequestLogger())
+	}
 
 	r.GET("/health", handlers.HealthCheck)
+	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	api := r.Group("/api/v1")
 	{
@@ -38,6 +49,14 @@ func SetupRouter(cfg *config.Config) *gin.Engine {
 			products.GET("/:id", handlers.GetProduct)
 			products.PUT("/:id", handlers.UpdateProduct)
 			products.DELETE("/:id", handlers.DeleteProduct)
+		}
+
+		logs := api.Group("/logs")
+		{
+			logs.GET("", handlers.GetLogs)
+			logs.GET("/request/:request_id", handlers.GetLogByRequestID)
+			logs.GET("/trace/:trace_id", handlers.GetLogByTraceID)
+			logs.GET("/errors", handlers.GetErrorLogs)
 		}
 	}
 

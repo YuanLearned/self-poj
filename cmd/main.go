@@ -8,6 +8,22 @@ import (
 	"gin-demo/router"
 )
 
+// @title Gin Demo API
+// @version 1.0
+// @description 这是一个基于Gin框架的示例API项目，包含用户管理、产品管理和日志查询功能
+// @termsOfService http://swagger.io/terms/
+
+// @contact.name API Support
+// @contact.url http://www.swagger.io/support
+// @contact.email support@swagger.io
+
+// @license.name Apache 2.0
+// @license.url http://www.apache.org/licenses/LICENSE-2.0.html
+
+// @host localhost:8080
+// @BasePath /
+// @schemes http
+
 func main() {
 	configPath := flag.String("config", "", "path to config file")
 	flag.Parse()
@@ -20,7 +36,11 @@ func main() {
 	if err := app.InitDatabase(); err != nil {
 		log.Fatalf("Failed to initialize database: %v", err)
 	}
-	defer app.Cleanup()
+
+	if err := app.InitLogger(); err != nil {
+		log.Printf("Warning: Failed to initialize logger: %v", err)
+	}
+	defer app.CleanupLogger()
 
 	r := router.SetupRouter(app.GetConfig())
 

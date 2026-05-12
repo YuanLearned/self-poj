@@ -10,6 +10,14 @@ import (
 	"gin-demo/internal/response"
 )
 
+// GetAllCodes godoc
+// @Summary 获取所有错误码
+// @Description 获取系统支持的所有错误码信息
+// @Tags system
+// @Accept json
+// @Produce json
+// @Success 200 {object} response.Response "成功"
+// @Router /api/v1/codes [get]
 func GetAllCodes(c *gin.Context) {
 	acceptLang := c.GetHeader("Accept-Language")
 	lang := i18n.ZhCN

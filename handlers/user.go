@@ -5,6 +5,7 @@ import (
 
 	apperrors "gin-demo/internal/errors"
 	"gin-demo/dal"
+	"gin-demo/internal/code"
 	"gin-demo/internal/database"
 	"gin-demo/internal/response"
 )
@@ -21,6 +22,17 @@ type UpdateUserRequest struct {
 	Age  int    `json:"age"`
 }
 
+// CreateUser godoc
+// @Summary 创建新用户
+// @Description 创建一个新的用户账号
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param user body CreateUserRequest true "用户信息"
+// @Success 201 {object} response.Response "创建成功"
+// @Failure 400 {object} response.Response "请求参数错误"
+// @Failure 500 {object} response.Response "服务器内部错误"
+// @Router /api/v1/users [post]
 func CreateUser(c *gin.Context) {
 	var req CreateUserRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -31,18 +43,31 @@ func CreateUser(c *gin.Context) {
 	userDAL := dal.NewUserDAL(database.GetClient())
 	user, err := userDAL.CreateUser(c.Request.Context(), req.Name, req.Email, req.Password, req.Age)
 	if err != nil {
-		appErr := apperrors.WrapUserCreateError(err)
+		appErr := apperrors.WrapUserCreateError(err, req.Email)
 		response.InternalServerError(c, appErr)
 		return
 	}
 
-	response.Created(c, user, "User created successfully")
+	response.Created(c, user, "创建成功")
 }
 
+// GetUser godoc
+// @Summary 获取用户详情
+// @Description 根据用户ID获取用户详细信息
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param id path string true "用户ID"
+// @Success 200 {object} response.Response "成功"
+// @Failure 400 {object} response.Response "请求参数错误"
+// @Failure 500 {object} response.Response "服务器内部错误"
+// @Router /api/v1/users/{id} [get]
 func GetUser(c *gin.Context) {
 	id := c.Param("id")
 	if id == "" {
-		appErr := apperrors.New(400, "缺少用户ID参数")
+		appErr := apperrors.FromCode(code.InvalidParamCode).
+			WithField("parameter", "id").
+			WithStack()
 		response.AppError(c, appErr)
 		return
 	}
@@ -50,24 +75,29 @@ func GetUser(c *gin.Context) {
 	userDAL := dal.NewUserDAL(database.GetClient())
 	user, err := userDAL.GetUserByID(c.Request.Context(), id)
 	if err != nil {
-		if apperrors.IsNotFound(err) {
-			appErr := apperrors.WrapUserNotFoundError(id)
-			response.AppError(c, appErr)
-			return
-		}
-		appErr := apperrors.WrapUserError(err, "获取用户")
-		response.InternalServerError(c, appErr)
+		appErr := apperrors.WrapUserQueryError(err, id)
+		response.AppError(c, appErr)
 		return
 	}
 
 	response.Success(c, user)
 }
 
+// ListUsers godoc
+// @Summary 获取用户列表
+// @Description 获取所有用户的列表
+// @Tags users
+// @Accept json
+// @Produce json
+// @Success 200 {object} response.Response "成功"
+// @Failure 500 {object} response.Response "服务器内部错误"
+// @Router /api/v1/users [get]
 func ListUsers(c *gin.Context) {
 	userDAL := dal.NewUserDAL(database.GetClient())
 	users, err := userDAL.ListUsers(c.Request.Context())
 	if err != nil {
-		appErr := apperrors.WrapUserError(err, "查询用户列表")
+		appErr := apperrors.FromCode(code.UserQueryFailedCode).
+			WithStack()
 		response.InternalServerError(c, appErr)
 		return
 	}
@@ -78,10 +108,24 @@ func ListUsers(c *gin.Context) {
 	})
 }
 
+// UpdateUser godoc
+// @Summary 更新用户信息
+// @Description 根据用户ID更新用户信息
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param id path string true "用户ID"
+// @Param user body UpdateUserRequest true "用户信息"
+// @Success 201 {object} response.Response "更新成功"
+// @Failure 400 {object} response.Response "请求参数错误"
+// @Failure 500 {object} response.Response "服务器内部错误"
+// @Router /api/v1/users/{id} [put]
 func UpdateUser(c *gin.Context) {
 	id := c.Param("id")
 	if id == "" {
-		appErr := apperrors.New(400, "缺少用户ID参数")
+		appErr := apperrors.FromCode(code.InvalidParamCode).
+			WithField("parameter", "id").
+			WithStack()
 		response.AppError(c, appErr)
 		return
 	}
@@ -95,28 +139,41 @@ func UpdateUser(c *gin.Context) {
 	userDAL := dal.NewUserDAL(database.GetClient())
 	user, err := userDAL.UpdateUser(c.Request.Context(), id, req.Name, req.Age)
 	if err != nil {
-		appErr := apperrors.WrapUserUpdateError(err)
-		response.InternalServerError(c, appErr)
+		appErr := apperrors.WrapUserUpdateError(err, id)
+		response.AppError(c, appErr)
 		return
 	}
 
-	response.Created(c, user, "User updated successfully")
+	response.Created(c, user, "更新成功")
 }
 
+// DeleteUser godoc
+// @Summary 删除用户
+// @Description 根据用户ID删除用户
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param id path string true "用户ID"
+// @Success 200 {object} response.Response "删除成功"
+// @Failure 400 {object} response.Response "请求参数错误"
+// @Failure 500 {object} response.Response "服务器内部错误"
+// @Router /api/v1/users/{id} [delete]
 func DeleteUser(c *gin.Context) {
 	id := c.Param("id")
 	if id == "" {
-		appErr := apperrors.New(400, "缺少用户ID参数")
+		appErr := apperrors.FromCode(code.InvalidParamCode).
+			WithField("parameter", "id").
+			WithStack()
 		response.AppError(c, appErr)
 		return
 	}
 
 	userDAL := dal.NewUserDAL(database.GetClient())
 	if err := userDAL.DeleteUser(c.Request.Context(), id); err != nil {
-		appErr := apperrors.WrapUserDeleteError(err)
-		response.InternalServerError(c, appErr)
+		appErr := apperrors.WrapUserDeleteError(err, id)
+		response.AppError(c, appErr)
 		return
 	}
 
-	response.SuccessWithMessage(c, "User deleted successfully")
+	response.SuccessWithMessage(c, "删除成功")
 }

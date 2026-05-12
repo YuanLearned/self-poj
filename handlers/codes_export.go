@@ -11,6 +11,14 @@ import (
 	"gin-demo/internal/i18n"
 )
 
+// ExportCodes godoc
+// @Summary 导出错误码
+// @Description 导出所有错误码为JSON文件
+// @Tags system
+// @Accept json
+// @Produce json
+// @Success 200 {file} file "错误码JSON文件"
+// @Router /api/v1/codes/export [get]
 func ExportCodes(c *gin.Context) {
 	acceptLang := c.GetHeader("Accept-Language")
 	lang := i18n.ZhCN
