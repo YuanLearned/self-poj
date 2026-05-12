@@ -9,6 +9,23 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     wget \
     build-essential \
     libpq-dev \
+    zlib1g-dev \
+    libbz2-dev \
+    libreadline-dev \
+    libsqlite3-dev \
+    libssl-dev \
+    libffi-dev \
+    liblzma-dev \
+    libncurses5-dev \
+    libncursesw5-dev \
+    libbz2-dev \
+    libgdbm-dev \
+    libnss3-dev \
+    tk-dev \
+    uuid-dev \
+    libblas-dev \
+    liblapack-dev \
+    gfortran \
     && rm -rf /var/lib/apt/lists/*
 
 RUN curl -fsSL https://www.python.org/ftp/python/3.14.0/Python-3.14.0.tgz | tar -xzf - -C /tmp && \
@@ -18,8 +35,8 @@ RUN curl -fsSL https://www.python.org/ftp/python/3.14.0/Python-3.14.0.tgz | tar 
     make altinstall && \
     cd / && rm -rf /tmp/Python-3.14.0
 
-RUN ln -s /usr/local/bin/python3.14 /usr/local/bin/python && \
-    ln -s /usr/local/bin/pip3.14 /usr/local/bin/pip
+RUN ln -sf /usr/local/bin/python3.14 /usr/local/bin/python && \
+    ln -sf /usr/local/bin/pip3.14 /usr/local/bin/pip
 
 ENV GOPATH=/go
 ENV PATH=$GOPATH/bin:/usr/local/go/bin:$PATH:/root/.local/bin
