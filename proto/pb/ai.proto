@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package ai;
+
+option go_package = "github.com/example/ai-chat/proto/pb";
+
+service AIService {
+  rpc Chat(ChatRequest) returns (ChatResponse);
+  rpc ChatStream(ChatRequest) returns (stream ChatStreamResponse);
+}
+
+message ChatRequest {
+  string model = 1;
+  string provider = 2;
+  string api_key = 3;
+  string base_url = 4;
+  repeated Message messages = 5;
+  map<string, string> parameters = 6;
+}
+
+message Message {
+  string role = 1;
+  string content = 2;
+}
+
+message ChatResponse {
+  string id = 1;
+  string object = 2;
+  int64 created = 3;
+  string model = 4;
+  repeated Choice choices = 5;
+  Usage usage = 6;
+}
+
+message Choice {
+  int32 index = 1;
+  Message message = 2;
+  string finish_reason = 3;
+}
+
+message Usage {
+  int32 prompt_tokens = 1;
+  int32 completion_tokens = 2;
+  int32 total_tokens = 3;
+}
+
+message ChatStreamResponse {
+  string id = 1;
+  string object = 2;
+  int64 created = 3;
+  string model = 4;
+  Choice delta = 5;
+  Usage usage = 6;
+  bool done = 7;
+}

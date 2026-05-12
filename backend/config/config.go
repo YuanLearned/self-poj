@@ -112,6 +112,7 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("log.clickhouse.password", "admin123")
 	v.SetDefault("log.clickhouse.database", "gin_logs")
 	v.SetDefault("log.clickhouse.debug", false)
+	v.SetDefault("grpc.address", "localhost:50051")
 }
 
 func GetConfig() *Config {

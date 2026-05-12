@@ -1,39 +1,37 @@
-# 可执行文件和编译产物
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
-gin-demo
-gin-demo.exe
+# Backend
+backend/bin/
+backend/*.db
+backend/data/
+backend/proto/pb/*.go
+!backend/proto/pb/.gitkeep
 
-# 测试结果
-*.test
-*.out
-coverage.txt
+# Python
+ai_service/__pycache__/
+ai_service/*.pyc
+ai_service/*.pyo
+ai_service/venv/
+ai_service/.env
+ai_service/ai_pb2*.py
 
-# IDE 和编辑器
-.vscode/
+# IDE
 .idea/
+.vscode/
 *.swp
 *.swo
-*~
+
+# OS
 .DS_Store
 Thumbs.db
 
-# 日志
+# Build
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Logs
 *.log
-logs/
 
-# 环境变量（包含敏感信息）
-.env
-.env.local
-.env.*.local
-
-# 构建产物
-dist/
-build/
-
-# 临时文件
+# Temporary
 tmp/
 temp/
