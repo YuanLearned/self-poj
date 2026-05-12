@@ -3,6 +3,8 @@ package main
 import (
 	"flag"
 	"log"
+	"net/http"
+	"time"
 
 	"gin-demo/bootstrap"
 	"gin-demo/router"
@@ -44,8 +46,22 @@ func main() {
 
 	r := router.SetupRouter(app.GetConfig())
 
-	log.Printf("Server starting on %s", app.GetConfig().Server.Address)
-	if err := r.Run(app.GetConfig().Server.Address); err != nil {
+	server := &http.Server{
+		Addr:              app.GetConfig().Server.Address,
+		Handler:           r,
+		ReadTimeout:       time.Duration(app.GetConfig().Server.ReadTimeout) * time.Second,
+		WriteTimeout:      time.Duration(app.GetConfig().Server.WriteTimeout) * time.Second,
+		IdleTimeout:       time.Duration(app.GetConfig().Server.IdleTimeout) * time.Second,
+		ReadHeaderTimeout: time.Duration(app.GetConfig().Server.ReadTimeout) * time.Second,
+	}
+
+	log.Printf("Server starting on %s with timeout: read=%ds, write=%ds, idle=%ds",
+		app.GetConfig().Server.Address,
+		app.GetConfig().Server.ReadTimeout,
+		app.GetConfig().Server.WriteTimeout,
+		app.GetConfig().Server.IdleTimeout)
+
+	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		log.Fatalf("Failed to start server: %v", err)
 	}
 }
