@@ -1,0 +1,31 @@
+################
+# <type>(<scope>): <subject>
+#
+# Body
+#
+# Footer
+################
+
+# Type: feat | fix | docs | style | refactor | perf | test | build | ci | chore | revert
+#
+# Scope: api | config | db | log | error | i18n | middleware | handler | dal | schema | docker
+
+# 示例:
+# feat(api): 添加用户查询接口
+# fix(db): 修复连接池泄漏问题
+# docs: 更新 README 文档
+# style: 格式化代码
+# refactor(log): 重构日志模块
+# perf: 优化查询性能
+# test: 添加单元测试
+# build: 更新 Docker 配置
+# ci: 添加 GitHub Actions
+# chore: 更新依赖
+
+################
+# <type>(<scope>): <subject>
+#
+# Body (可选)
+#
+# Footer (可选)
+################

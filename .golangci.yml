@@ -1,0 +1,74 @@
+run:
+  timeout: 5m
+  tests: true
+  modules-download-mode: readonly
+  issues:
+    exclude-dirs:
+      - vendor
+      - docs
+
+linters:
+  enable:
+    - errcheck
+    - gosimple
+    - govet
+    - ineffassign
+    - staticcheck
+    - typecheck
+    - unused
+    - gofmt
+    - goimports
+    - misspell
+    - unconvert
+    - unparam
+    - gocritic
+    - gocyclo
+    - godot
+    - whitespace
+    - prealloc
+
+linters-settings:
+  errcheck:
+    check-type-assertions: true
+    check-blank: true
+
+  govet:
+    enable-all: true
+
+  gofmt:
+    simplify: true
+
+  goimports:
+    local-prefixes: gin-demo
+
+  gocyclo:
+    min-complexity: 15
+
+  misspell:
+    locale: US
+
+  unparam:
+    check-exported: true
+
+  godot:
+    scope: declarations
+    capital: true
+
+  context-as-contracts:
+    http-status-codes-close: true
+
+issues:
+  exclude-use-default: false
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - gocyclo
+        - errcheck
+        - dupl
+        - gosec
+    - path: vendor/
+      linters:
+        - all

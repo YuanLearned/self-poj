@@ -71,8 +71,8 @@ func TestCreateProduct(t *testing.T) {
 		t.Errorf("Expected code %d, got %d", http.StatusCreated, resp.Code)
 	}
 
-	if resp.Message != "Product created successfully" {
-		t.Errorf("Expected message 'Product created successfully', got '%s'", resp.Message)
+	if resp.Message != "创建成功" {
+		t.Errorf("Expected message '创建成功', got '%s'", resp.Message)
 	}
 }
 
