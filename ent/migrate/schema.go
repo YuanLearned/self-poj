@@ -8,6 +8,172 @@ import (
 )
 
 var (
+	// APIKeysColumns holds the columns for the "api_keys" table.
+	APIKeysColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Unique: true},
+		{Name: "name", Type: field.TypeString, Size: 100},
+		{Name: "provider", Type: field.TypeString, Size: 50},
+		{Name: "api_key", Type: field.TypeString, Size: 500},
+		{Name: "base_url", Type: field.TypeString, Nullable: true, Size: 500},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "config", Type: field.TypeJSON, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// APIKeysTable holds the schema information for the "api_keys" table.
+	APIKeysTable = &schema.Table{
+		Name:       "api_keys",
+		Columns:    APIKeysColumns,
+		PrimaryKey: []*schema.Column{APIKeysColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "apikey_provider_enabled",
+				Unique:  false,
+				Columns: []*schema.Column{APIKeysColumns[2], APIKeysColumns[5]},
+			},
+			{
+				Name:    "apikey_id",
+				Unique:  false,
+				Columns: []*schema.Column{APIKeysColumns[0]},
+			},
+		},
+	}
+	// ConversationsColumns holds the columns for the "conversations" table.
+	ConversationsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Unique: true},
+		{Name: "title", Type: field.TypeString, Size: 500},
+		{Name: "user_id", Type: field.TypeString},
+		{Name: "system_prompt", Type: field.TypeJSON, Nullable: true},
+		{Name: "params", Type: field.TypeJSON, Nullable: true},
+		{Name: "message_count", Type: field.TypeInt, Default: 0},
+		{Name: "input_tokens", Type: field.TypeInt, Default: 0},
+		{Name: "output_tokens", Type: field.TypeInt, Default: 0},
+		{Name: "total_cost", Type: field.TypeFloat64, Default: 0},
+		{Name: "status", Type: field.TypeString, Size: 50, Default: "active"},
+		{Name: "last_message_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "model_conversations", Type: field.TypeString, Nullable: true},
+	}
+	// ConversationsTable holds the schema information for the "conversations" table.
+	ConversationsTable = &schema.Table{
+		Name:       "conversations",
+		Columns:    ConversationsColumns,
+		PrimaryKey: []*schema.Column{ConversationsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "conversations_models_conversations",
+				Columns:    []*schema.Column{ConversationsColumns[13]},
+				RefColumns: []*schema.Column{ModelsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "conversation_user_id_status",
+				Unique:  false,
+				Columns: []*schema.Column{ConversationsColumns[2], ConversationsColumns[9]},
+			},
+			{
+				Name:    "conversation_user_id_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{ConversationsColumns[2], ConversationsColumns[11]},
+			},
+			{
+				Name:    "conversation_id",
+				Unique:  false,
+				Columns: []*schema.Column{ConversationsColumns[0]},
+			},
+		},
+	}
+	// MessagesColumns holds the columns for the "messages" table.
+	MessagesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Unique: true},
+		{Name: "role", Type: field.TypeString, Size: 50},
+		{Name: "content", Type: field.TypeString},
+		{Name: "content_type", Type: field.TypeString, Size: 50, Default: "text"},
+		{Name: "meta", Type: field.TypeJSON, Nullable: true},
+		{Name: "sequence", Type: field.TypeInt},
+		{Name: "input_tokens", Type: field.TypeInt, Default: 0},
+		{Name: "output_tokens", Type: field.TypeInt, Default: 0},
+		{Name: "cost", Type: field.TypeFloat64, Default: 0},
+		{Name: "status", Type: field.TypeString, Size: 50, Default: "success"},
+		{Name: "error_info", Type: field.TypeJSON, Nullable: true},
+		{Name: "finish_reason", Type: field.TypeString, Nullable: true, Size: 50},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "conversation_messages", Type: field.TypeString, Nullable: true},
+	}
+	// MessagesTable holds the schema information for the "messages" table.
+	MessagesTable = &schema.Table{
+		Name:       "messages",
+		Columns:    MessagesColumns,
+		PrimaryKey: []*schema.Column{MessagesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "messages_conversations_messages",
+				Columns:    []*schema.Column{MessagesColumns[13]},
+				RefColumns: []*schema.Column{ConversationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "message_id",
+				Unique:  false,
+				Columns: []*schema.Column{MessagesColumns[0]},
+			},
+		},
+	}
+	// ModelsColumns holds the columns for the "models" table.
+	ModelsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Unique: true},
+		{Name: "name", Type: field.TypeString, Size: 200},
+		{Name: "display_name", Type: field.TypeString, Size: 200},
+		{Name: "description", Type: field.TypeString, Nullable: true, Size: 1000},
+		{Name: "provider", Type: field.TypeString, Size: 50},
+		{Name: "model_type", Type: field.TypeString, Size: 50, Default: "chat"},
+		{Name: "price_input", Type: field.TypeFloat64, Default: 0},
+		{Name: "price_output", Type: field.TypeFloat64, Default: 0},
+		{Name: "max_tokens", Type: field.TypeInt, Nullable: true},
+		{Name: "context_window", Type: field.TypeInt, Nullable: true},
+		{Name: "capabilities", Type: field.TypeJSON, Nullable: true},
+		{Name: "default_params", Type: field.TypeJSON, Nullable: true},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "api_key_models", Type: field.TypeString, Nullable: true},
+	}
+	// ModelsTable holds the schema information for the "models" table.
+	ModelsTable = &schema.Table{
+		Name:       "models",
+		Columns:    ModelsColumns,
+		PrimaryKey: []*schema.Column{ModelsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "models_api_keys_models",
+				Columns:    []*schema.Column{ModelsColumns[15]},
+				RefColumns: []*schema.Column{APIKeysColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "model_name",
+				Unique:  false,
+				Columns: []*schema.Column{ModelsColumns[1]},
+			},
+			{
+				Name:    "model_provider_enabled",
+				Unique:  false,
+				Columns: []*schema.Column{ModelsColumns[4], ModelsColumns[12]},
+			},
+			{
+				Name:    "model_id",
+				Unique:  false,
+				Columns: []*schema.Column{ModelsColumns[0]},
+			},
+		},
+	}
 	// ProductsColumns holds the columns for the "products" table.
 	ProductsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Unique: true},
@@ -66,10 +232,17 @@ var (
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
+		APIKeysTable,
+		ConversationsTable,
+		MessagesTable,
+		ModelsTable,
 		ProductsTable,
 		UsersTable,
 	}
 )
 
 func init() {
+	ConversationsTable.ForeignKeys[0].RefTable = ModelsTable
+	MessagesTable.ForeignKeys[0].RefTable = ConversationsTable
+	ModelsTable.ForeignKeys[0].RefTable = APIKeysTable
 }

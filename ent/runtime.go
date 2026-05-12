@@ -3,6 +3,10 @@
 package ent
 
 import (
+	"gin-demo/ent/apikey"
+	"gin-demo/ent/conversation"
+	"gin-demo/ent/message"
+	"gin-demo/ent/model"
 	"gin-demo/ent/product"
 	"gin-demo/ent/schema"
 	"gin-demo/ent/user"
@@ -13,6 +17,382 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	apikeyFields := schema.APIKey{}.Fields()
+	_ = apikeyFields
+	// apikeyDescName is the schema descriptor for name field.
+	apikeyDescName := apikeyFields[1].Descriptor()
+	// apikey.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	apikey.NameValidator = func() func(string) error {
+		validators := apikeyDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// apikeyDescProvider is the schema descriptor for provider field.
+	apikeyDescProvider := apikeyFields[2].Descriptor()
+	// apikey.ProviderValidator is a validator for the "provider" field. It is called by the builders before save.
+	apikey.ProviderValidator = func() func(string) error {
+		validators := apikeyDescProvider.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(provider string) error {
+			for _, fn := range fns {
+				if err := fn(provider); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// apikeyDescAPIKey is the schema descriptor for api_key field.
+	apikeyDescAPIKey := apikeyFields[3].Descriptor()
+	// apikey.APIKeyValidator is a validator for the "api_key" field. It is called by the builders before save.
+	apikey.APIKeyValidator = func() func(string) error {
+		validators := apikeyDescAPIKey.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(api_key string) error {
+			for _, fn := range fns {
+				if err := fn(api_key); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// apikeyDescBaseURL is the schema descriptor for base_url field.
+	apikeyDescBaseURL := apikeyFields[4].Descriptor()
+	// apikey.BaseURLValidator is a validator for the "base_url" field. It is called by the builders before save.
+	apikey.BaseURLValidator = apikeyDescBaseURL.Validators[0].(func(string) error)
+	// apikeyDescEnabled is the schema descriptor for enabled field.
+	apikeyDescEnabled := apikeyFields[5].Descriptor()
+	// apikey.DefaultEnabled holds the default value on creation for the enabled field.
+	apikey.DefaultEnabled = apikeyDescEnabled.Default.(bool)
+	// apikeyDescCreatedAt is the schema descriptor for created_at field.
+	apikeyDescCreatedAt := apikeyFields[7].Descriptor()
+	// apikey.DefaultCreatedAt holds the default value on creation for the created_at field.
+	apikey.DefaultCreatedAt = apikeyDescCreatedAt.Default.(func() time.Time)
+	// apikeyDescUpdatedAt is the schema descriptor for updated_at field.
+	apikeyDescUpdatedAt := apikeyFields[8].Descriptor()
+	// apikey.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	apikey.DefaultUpdatedAt = apikeyDescUpdatedAt.Default.(func() time.Time)
+	// apikey.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	apikey.UpdateDefaultUpdatedAt = apikeyDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// apikeyDescID is the schema descriptor for id field.
+	apikeyDescID := apikeyFields[0].Descriptor()
+	// apikey.DefaultID holds the default value on creation for the id field.
+	apikey.DefaultID = apikeyDescID.Default.(func() string)
+	conversationFields := schema.Conversation{}.Fields()
+	_ = conversationFields
+	// conversationDescTitle is the schema descriptor for title field.
+	conversationDescTitle := conversationFields[1].Descriptor()
+	// conversation.TitleValidator is a validator for the "title" field. It is called by the builders before save.
+	conversation.TitleValidator = func() func(string) error {
+		validators := conversationDescTitle.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(title string) error {
+			for _, fn := range fns {
+				if err := fn(title); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// conversationDescUserID is the schema descriptor for user_id field.
+	conversationDescUserID := conversationFields[2].Descriptor()
+	// conversation.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	conversation.UserIDValidator = conversationDescUserID.Validators[0].(func(string) error)
+	// conversationDescMessageCount is the schema descriptor for message_count field.
+	conversationDescMessageCount := conversationFields[5].Descriptor()
+	// conversation.DefaultMessageCount holds the default value on creation for the message_count field.
+	conversation.DefaultMessageCount = conversationDescMessageCount.Default.(int)
+	// conversation.MessageCountValidator is a validator for the "message_count" field. It is called by the builders before save.
+	conversation.MessageCountValidator = conversationDescMessageCount.Validators[0].(func(int) error)
+	// conversationDescInputTokens is the schema descriptor for input_tokens field.
+	conversationDescInputTokens := conversationFields[6].Descriptor()
+	// conversation.DefaultInputTokens holds the default value on creation for the input_tokens field.
+	conversation.DefaultInputTokens = conversationDescInputTokens.Default.(int)
+	// conversation.InputTokensValidator is a validator for the "input_tokens" field. It is called by the builders before save.
+	conversation.InputTokensValidator = conversationDescInputTokens.Validators[0].(func(int) error)
+	// conversationDescOutputTokens is the schema descriptor for output_tokens field.
+	conversationDescOutputTokens := conversationFields[7].Descriptor()
+	// conversation.DefaultOutputTokens holds the default value on creation for the output_tokens field.
+	conversation.DefaultOutputTokens = conversationDescOutputTokens.Default.(int)
+	// conversation.OutputTokensValidator is a validator for the "output_tokens" field. It is called by the builders before save.
+	conversation.OutputTokensValidator = conversationDescOutputTokens.Validators[0].(func(int) error)
+	// conversationDescTotalCost is the schema descriptor for total_cost field.
+	conversationDescTotalCost := conversationFields[8].Descriptor()
+	// conversation.DefaultTotalCost holds the default value on creation for the total_cost field.
+	conversation.DefaultTotalCost = conversationDescTotalCost.Default.(float64)
+	// conversation.TotalCostValidator is a validator for the "total_cost" field. It is called by the builders before save.
+	conversation.TotalCostValidator = conversationDescTotalCost.Validators[0].(func(float64) error)
+	// conversationDescStatus is the schema descriptor for status field.
+	conversationDescStatus := conversationFields[9].Descriptor()
+	// conversation.DefaultStatus holds the default value on creation for the status field.
+	conversation.DefaultStatus = conversationDescStatus.Default.(string)
+	// conversation.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	conversation.StatusValidator = func() func(string) error {
+		validators := conversationDescStatus.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(status string) error {
+			for _, fn := range fns {
+				if err := fn(status); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// conversationDescCreatedAt is the schema descriptor for created_at field.
+	conversationDescCreatedAt := conversationFields[11].Descriptor()
+	// conversation.DefaultCreatedAt holds the default value on creation for the created_at field.
+	conversation.DefaultCreatedAt = conversationDescCreatedAt.Default.(func() time.Time)
+	// conversationDescUpdatedAt is the schema descriptor for updated_at field.
+	conversationDescUpdatedAt := conversationFields[12].Descriptor()
+	// conversation.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	conversation.DefaultUpdatedAt = conversationDescUpdatedAt.Default.(func() time.Time)
+	// conversation.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	conversation.UpdateDefaultUpdatedAt = conversationDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// conversationDescID is the schema descriptor for id field.
+	conversationDescID := conversationFields[0].Descriptor()
+	// conversation.DefaultID holds the default value on creation for the id field.
+	conversation.DefaultID = conversationDescID.Default.(func() string)
+	messageFields := schema.Message{}.Fields()
+	_ = messageFields
+	// messageDescRole is the schema descriptor for role field.
+	messageDescRole := messageFields[1].Descriptor()
+	// message.RoleValidator is a validator for the "role" field. It is called by the builders before save.
+	message.RoleValidator = func() func(string) error {
+		validators := messageDescRole.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(role string) error {
+			for _, fn := range fns {
+				if err := fn(role); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// messageDescContent is the schema descriptor for content field.
+	messageDescContent := messageFields[2].Descriptor()
+	// message.ContentValidator is a validator for the "content" field. It is called by the builders before save.
+	message.ContentValidator = messageDescContent.Validators[0].(func(string) error)
+	// messageDescContentType is the schema descriptor for content_type field.
+	messageDescContentType := messageFields[3].Descriptor()
+	// message.DefaultContentType holds the default value on creation for the content_type field.
+	message.DefaultContentType = messageDescContentType.Default.(string)
+	// message.ContentTypeValidator is a validator for the "content_type" field. It is called by the builders before save.
+	message.ContentTypeValidator = func() func(string) error {
+		validators := messageDescContentType.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(content_type string) error {
+			for _, fn := range fns {
+				if err := fn(content_type); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// messageDescSequence is the schema descriptor for sequence field.
+	messageDescSequence := messageFields[5].Descriptor()
+	// message.SequenceValidator is a validator for the "sequence" field. It is called by the builders before save.
+	message.SequenceValidator = messageDescSequence.Validators[0].(func(int) error)
+	// messageDescInputTokens is the schema descriptor for input_tokens field.
+	messageDescInputTokens := messageFields[6].Descriptor()
+	// message.DefaultInputTokens holds the default value on creation for the input_tokens field.
+	message.DefaultInputTokens = messageDescInputTokens.Default.(int)
+	// message.InputTokensValidator is a validator for the "input_tokens" field. It is called by the builders before save.
+	message.InputTokensValidator = messageDescInputTokens.Validators[0].(func(int) error)
+	// messageDescOutputTokens is the schema descriptor for output_tokens field.
+	messageDescOutputTokens := messageFields[7].Descriptor()
+	// message.DefaultOutputTokens holds the default value on creation for the output_tokens field.
+	message.DefaultOutputTokens = messageDescOutputTokens.Default.(int)
+	// message.OutputTokensValidator is a validator for the "output_tokens" field. It is called by the builders before save.
+	message.OutputTokensValidator = messageDescOutputTokens.Validators[0].(func(int) error)
+	// messageDescCost is the schema descriptor for cost field.
+	messageDescCost := messageFields[8].Descriptor()
+	// message.DefaultCost holds the default value on creation for the cost field.
+	message.DefaultCost = messageDescCost.Default.(float64)
+	// message.CostValidator is a validator for the "cost" field. It is called by the builders before save.
+	message.CostValidator = messageDescCost.Validators[0].(func(float64) error)
+	// messageDescStatus is the schema descriptor for status field.
+	messageDescStatus := messageFields[9].Descriptor()
+	// message.DefaultStatus holds the default value on creation for the status field.
+	message.DefaultStatus = messageDescStatus.Default.(string)
+	// message.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	message.StatusValidator = func() func(string) error {
+		validators := messageDescStatus.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(status string) error {
+			for _, fn := range fns {
+				if err := fn(status); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// messageDescFinishReason is the schema descriptor for finish_reason field.
+	messageDescFinishReason := messageFields[11].Descriptor()
+	// message.FinishReasonValidator is a validator for the "finish_reason" field. It is called by the builders before save.
+	message.FinishReasonValidator = messageDescFinishReason.Validators[0].(func(string) error)
+	// messageDescCreatedAt is the schema descriptor for created_at field.
+	messageDescCreatedAt := messageFields[12].Descriptor()
+	// message.DefaultCreatedAt holds the default value on creation for the created_at field.
+	message.DefaultCreatedAt = messageDescCreatedAt.Default.(func() time.Time)
+	// messageDescID is the schema descriptor for id field.
+	messageDescID := messageFields[0].Descriptor()
+	// message.DefaultID holds the default value on creation for the id field.
+	message.DefaultID = messageDescID.Default.(func() string)
+	modelFields := schema.Model{}.Fields()
+	_ = modelFields
+	// modelDescName is the schema descriptor for name field.
+	modelDescName := modelFields[1].Descriptor()
+	// model.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	model.NameValidator = func() func(string) error {
+		validators := modelDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// modelDescDisplayName is the schema descriptor for display_name field.
+	modelDescDisplayName := modelFields[2].Descriptor()
+	// model.DisplayNameValidator is a validator for the "display_name" field. It is called by the builders before save.
+	model.DisplayNameValidator = func() func(string) error {
+		validators := modelDescDisplayName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(display_name string) error {
+			for _, fn := range fns {
+				if err := fn(display_name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// modelDescDescription is the schema descriptor for description field.
+	modelDescDescription := modelFields[3].Descriptor()
+	// model.DescriptionValidator is a validator for the "description" field. It is called by the builders before save.
+	model.DescriptionValidator = modelDescDescription.Validators[0].(func(string) error)
+	// modelDescProvider is the schema descriptor for provider field.
+	modelDescProvider := modelFields[4].Descriptor()
+	// model.ProviderValidator is a validator for the "provider" field. It is called by the builders before save.
+	model.ProviderValidator = func() func(string) error {
+		validators := modelDescProvider.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(provider string) error {
+			for _, fn := range fns {
+				if err := fn(provider); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// modelDescModelType is the schema descriptor for model_type field.
+	modelDescModelType := modelFields[5].Descriptor()
+	// model.DefaultModelType holds the default value on creation for the model_type field.
+	model.DefaultModelType = modelDescModelType.Default.(string)
+	// model.ModelTypeValidator is a validator for the "model_type" field. It is called by the builders before save.
+	model.ModelTypeValidator = func() func(string) error {
+		validators := modelDescModelType.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(model_type string) error {
+			for _, fn := range fns {
+				if err := fn(model_type); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// modelDescPriceInput is the schema descriptor for price_input field.
+	modelDescPriceInput := modelFields[6].Descriptor()
+	// model.DefaultPriceInput holds the default value on creation for the price_input field.
+	model.DefaultPriceInput = modelDescPriceInput.Default.(float64)
+	// model.PriceInputValidator is a validator for the "price_input" field. It is called by the builders before save.
+	model.PriceInputValidator = modelDescPriceInput.Validators[0].(func(float64) error)
+	// modelDescPriceOutput is the schema descriptor for price_output field.
+	modelDescPriceOutput := modelFields[7].Descriptor()
+	// model.DefaultPriceOutput holds the default value on creation for the price_output field.
+	model.DefaultPriceOutput = modelDescPriceOutput.Default.(float64)
+	// model.PriceOutputValidator is a validator for the "price_output" field. It is called by the builders before save.
+	model.PriceOutputValidator = modelDescPriceOutput.Validators[0].(func(float64) error)
+	// modelDescMaxTokens is the schema descriptor for max_tokens field.
+	modelDescMaxTokens := modelFields[8].Descriptor()
+	// model.MaxTokensValidator is a validator for the "max_tokens" field. It is called by the builders before save.
+	model.MaxTokensValidator = modelDescMaxTokens.Validators[0].(func(int) error)
+	// modelDescContextWindow is the schema descriptor for context_window field.
+	modelDescContextWindow := modelFields[9].Descriptor()
+	// model.ContextWindowValidator is a validator for the "context_window" field. It is called by the builders before save.
+	model.ContextWindowValidator = modelDescContextWindow.Validators[0].(func(int) error)
+	// modelDescEnabled is the schema descriptor for enabled field.
+	modelDescEnabled := modelFields[12].Descriptor()
+	// model.DefaultEnabled holds the default value on creation for the enabled field.
+	model.DefaultEnabled = modelDescEnabled.Default.(bool)
+	// modelDescCreatedAt is the schema descriptor for created_at field.
+	modelDescCreatedAt := modelFields[13].Descriptor()
+	// model.DefaultCreatedAt holds the default value on creation for the created_at field.
+	model.DefaultCreatedAt = modelDescCreatedAt.Default.(func() time.Time)
+	// modelDescUpdatedAt is the schema descriptor for updated_at field.
+	modelDescUpdatedAt := modelFields[14].Descriptor()
+	// model.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	model.DefaultUpdatedAt = modelDescUpdatedAt.Default.(func() time.Time)
+	// model.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	model.UpdateDefaultUpdatedAt = modelDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// modelDescID is the schema descriptor for id field.
+	modelDescID := modelFields[0].Descriptor()
+	// model.DefaultID holds the default value on creation for the id field.
+	model.DefaultID = modelDescID.Default.(func() string)
 	productFields := schema.Product{}.Fields()
 	_ = productFields
 	// productDescName is the schema descriptor for name field.

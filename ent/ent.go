@@ -6,6 +6,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"gin-demo/ent/apikey"
+	"gin-demo/ent/conversation"
+	"gin-demo/ent/message"
+	"gin-demo/ent/model"
 	"gin-demo/ent/product"
 	"gin-demo/ent/user"
 	"reflect"
@@ -74,8 +78,12 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			product.Table: product.ValidColumn,
-			user.Table:    user.ValidColumn,
+			apikey.Table:       apikey.ValidColumn,
+			conversation.Table: conversation.ValidColumn,
+			message.Table:      message.ValidColumn,
+			model.Table:        model.ValidColumn,
+			product.Table:      product.ValidColumn,
+			user.Table:         user.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)
