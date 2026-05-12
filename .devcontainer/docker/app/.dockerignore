@@ -1,0 +1,39 @@
+# Git
+.git
+.gitignore
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# Build
+bin/
+*.exe
+
+# Test
+*_test.go
+
+# Docs
+docs/
+*.md
+!docs/**/*.md
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Logs
+*.log
+logs/
+
+# Temporary
+*.tmp
+*.bak
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db

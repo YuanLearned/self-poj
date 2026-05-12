@@ -1,42 +1,139 @@
 {
-    "name": "Go 1.26 Development Container",
-    "dockerComposeFile": ["docker-compose.yml"],
+    "name": "Gin Demo - Development Container",
+    "dockerComposeFile": ["../docker-compose.yml"],
     "service": "app",
     "workspaceFolder": "/workspace",
+
     "extensions": [
         "golang.go",
+        "ms-vscode.go",
+        "formulahendry.code-runner",
         "editorconfig.editorconfig",
         "ms-azuretools.vscode-docker",
         "redhat.vscode-yaml",
         "eamodio.gitlens",
         "donjayamanne.githistory",
         "mhutchie.git-graph",
-        "github.vscode-pull-request-github"
+        "github.vscode-pull-request-github",
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint",
+        "visualstudioexamined-tools.vscode-energon-inspector"
     ],
+
     "settings": {
         "go.gopath": "/go",
         "go.goroot": "/usr/local/go",
         "go.useLanguageServer": true,
+        "go.toolsManagement.autoDetection": "on",
+        "go.lintTool": "golangci-lint",
+        "go.lintOnSave": "package",
+        "go.formatTool": "gofmt",
         "go.delveConfig": {
-            "dlvPath": "/go/bin/dlv"
+            "dlvPath": "/go/bin/dlv",
+            "apiVersion": 2,
+            "subpath": "debug"
         },
+        "go.testFlags": ["-v"],
+        "go.testTimeout": "60s",
+        "go.generateTestsFlags": ["-all"],
+
+        "files.eol": "\n",
+        "files.insertFinalNewline": true,
+        "files.trimTrailingWhitespace": true,
+        "files.autoSave": "afterDelay",
+        "files.autoSaveDelay": 1000,
+
         "editor.formatOnSave": true,
         "editor.defaultFormatter": "golang.go",
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "explicit"
+        },
+        "editor.minimap.enabled": false,
+        "editor.renderWhitespace": "boundary",
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true,
+
         "[go]": {
             "editor.formatOnSave": true,
-            "editor.defaultFormatter": "golang.go"
+            "editor.defaultFormatter": "golang.go",
+            "editor.tabSize": 4
         },
+
+        "[go.mod]": {
+            "editor.formatOnSave": false
+        },
+
+        "[json]": {
+            "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+
+        "[yaml]": {
+            "editor.defaultFormatter": "redhat.vscode-yaml"
+        },
+
+        "[markdown]": {
+            "editor.defaultFormatter": "esbenp.prettier-vscode",
+            "files.trimTrailingWhitespace": false
+        },
+
         "git.autofetch": true,
         "git.confirmSync": false,
-        "git.suggestSmartCommit": false
+        "git.suggestSmartCommit": false,
+        "git.enableSmartCommit": true,
+        "git.enableCommitSigning": false,
+
+        "terminal.integrated.fontSize": 14,
+        "terminal.integrated.cursorBlinking": true,
+        "terminal.integrated.copyOnSelection": true,
+
+        "debug.console.fontSize": 13,
+        "debug.console.lineHeight": 1.6,
+
+        "security.workspace.trust.enabled": true,
+        "remote.autoForwardPorts": true
     },
-    "forwardPorts": [8080],
+
+    "forwardPorts": [
+        8080,
+        8123,
+        9000
+    ],
+
     "portsAttributes": {
         "8080": {
             "label": "Gin Server",
             "onAutoForward": "openPreview"
+        },
+        "8123": {
+            "label": "ClickHouse HTTP",
+            "onAutoForward": "notify"
+        },
+        "9000": {
+            "label": "ClickHouse TCP",
+            "onAutoForward": "silent"
         }
     },
-    "postCreateCommand": "[ -d vendor ] || (go mod tidy && go mod vendor)",
-    "postStartCommand": "git config --global --add safe.directory /workspace"
+
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "go.gopath": "/go",
+                "go.goroot": "/usr/local/go"
+            }
+        }
+    },
+
+    "features": {
+        "ghcr.io/devcontainers/features/github-cli:1": {}
+    },
+
+    "onCreateCommand": "bash -c \"if [ ! -d 'vendor' ]; then go mod tidy && go mod vendor; fi\"",
+
+    "postCreateCommand": "bash -c \"git config --global --add safe.directory /workspace && go version\"",
+
+    "postStartCommand": "bash -c \"echo 'Development environment ready!'\"",
+
+    "updateContentCommand": "bash -c \"go mod tidy && go mod vendor\"",
+
+    "shutdownAction": "stopCompose"
 }

@@ -4,16 +4,37 @@ services:
   base:
     build:
       context: .
-      dockerfile: Dockerfile.Base
-    image: gin-ent-base:latest
+      dockerfile: .devcontainer/docker/base/Dockerfile
+    image: gin-base:latest
     profiles:
       - build-base
+
+  clickhouse:
+    image: clickhouse:25.8
+    container_name: gin-clickhouse
+    hostname: clickhouse
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    environment:
+      CLICKHOUSE_DB: gin_logs
+      CLICKHOUSE_USER: admin
+      CLICKHOUSE_PASSWORD: admin123
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./.devcontainer/docker/clickhouse/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "localhost:8123/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   app:
     build:
       context: .
-      dockerfile: .devcontainer/Dockerfile
-    container_name: gin-ent-dev
+      dockerfile: .devcontainer/docker/app/Dockerfile
+    container_name: gin-dev
     network_mode: host
     volumes:
       - .:/workspace:cached
@@ -22,9 +43,19 @@ services:
       - GOPATH=/go
       - GIN_MODE=debug
       - SERVER_ADDRESS=0.0.0.0:8080
+      - CLICKHOUSE_HOST=localhost
+      - CLICKHOUSE_PORT=9000
+      - CLICKHOUSE_USER=admin
+      - CLICKHOUSE_PASSWORD=admin123
+      - CLICKHOUSE_DATABASE=gin_logs
+    depends_on:
+      clickhouse:
+        condition: service_healthy
     tty: true
     stdin_open: true
 
 volumes:
   go-cache:
+    driver: local
+  clickhouse_data:
     driver: local

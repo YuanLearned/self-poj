@@ -1,4 +1,4 @@
-FROM gin-ent-base:latest
+FROM gin-base:latest
 
 ENV DEBIAN_FRONTEND=noninteractive
 
