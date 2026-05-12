@@ -14,8 +14,11 @@ type Config struct {
 }
 
 type ServerConfig struct {
-	Address string `mapstructure:"address"`
-	Mode    string `mapstructure:"mode"`
+	Address      string `mapstructure:"address"`
+	Mode         string `mapstructure:"mode"`
+	ReadTimeout  int    `mapstructure:"read_timeout"`
+	WriteTimeout int    `mapstructure:"write_timeout"`
+	IdleTimeout  int    `mapstructure:"idle_timeout"`
 }
 
 type DatabaseConfig struct {
@@ -91,6 +94,9 @@ func LoadConfig(configPath string) (*Config, error) {
 func setDefaults(v *viper.Viper) {
 	v.SetDefault("server.address", ":8080")
 	v.SetDefault("server.mode", "debug")
+	v.SetDefault("server.read_timeout", 30)
+	v.SetDefault("server.write_timeout", 30)
+	v.SetDefault("server.idle_timeout", 60)
 	v.SetDefault("database.driver", "sqlite3")
 	v.SetDefault("database.dsn", "file:ent?mode=memory&cache=shared&_fk=1")
 	v.SetDefault("log.enabled", true)

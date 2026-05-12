@@ -1,6 +1,9 @@
 server:
   address: ":8080"
   mode: "debug"
+  read_timeout: 30
+  write_timeout: 30
+  idle_timeout: 60
 
 database:
   driver: "sqlite3"
