@@ -1,98 +1,91 @@
 import { useEffect, useState, useCallback } from 'react'
-import { Table } from '../../components/ui/table'
-import { Sheet } from '../../components/ui/sheet'
-import { Label } from '../../components/ui/label'
+import { Table, Button, Drawer, Form, Input, InputNumber, Popconfirm } from 'antd'
+import { PlusOutlined } from '@ant-design/icons'
 import { fetchModels, createModel, updateModel, deleteModel } from '../../api/models'
-import type { AIModel, PaginatedData } from '../../types'
+import type { AIModel } from '../../types'
+import type { ColumnsType } from 'antd/es/table'
 
 export default function ModelManagement() {
-  const [data, setData] = useState<PaginatedData<AIModel> | null>(null)
+  const [data, setData] = useState<AIModel[]>([])
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [editing, setEditing] = useState<AIModel | null>(null)
-  const [form, setForm] = useState({ name: '', provider: '', price_input: 0, price_output: 0 })
+  const [form] = Form.useForm()
 
   const load = useCallback(async () => {
-    try { setData((await fetchModels()).data) } catch { }
+    try { setData((await fetchModels()).data?.items || []) } catch { }
   }, [])
 
   useEffect(() => { load() }, [load])
 
   const openCreate = () => {
     setEditing(null)
-    setForm({ name: '', provider: '', price_input: 0, price_output: 0 })
+    form.resetFields()
     setDrawerOpen(true)
   }
 
-  const openEdit = (model: AIModel) => {
-    setEditing(model)
-    setForm({ name: model.name, provider: model.provider, price_input: model.price_input, price_output: model.price_output })
+  const openEdit = (record: AIModel) => {
+    setEditing(record)
+    form.setFieldsValue(record)
     setDrawerOpen(true)
   }
 
   const handleSave = async () => {
-    if (editing) await updateModel(editing.id, form)
-    else await createModel(form)
+    const values = await form.validateFields()
+    if (editing) await updateModel(editing.id, values)
+    else await createModel(values)
     setDrawerOpen(false)
     load()
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('确定删除此模型？')) return
     await deleteModel(id)
     load()
   }
+
+  const columns: ColumnsType<AIModel> = [
+    { title: '名称', dataIndex: 'name', key: 'name' },
+    { title: '提供商', dataIndex: 'provider', key: 'provider' },
+    { title: '输入价格', dataIndex: 'price_input', key: 'price_input' },
+    { title: '输出价格', dataIndex: 'price_output', key: 'price_output' },
+    {
+      title: '操作', key: 'actions', width: 140,
+      render: (_: unknown, record: AIModel) => (
+        <div className="flex gap-2">
+          <Button type="link" size="small" onClick={() => openEdit(record)}>编辑</Button>
+          <Popconfirm title="确定删除此模型？" onConfirm={() => handleDelete(record.id)}>
+            <Button type="link" size="small" danger>删除</Button>
+          </Popconfirm>
+        </div>
+      ),
+    },
+  ]
 
   return (
     <div className="animate-fade-in">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-heading font-bold text-deep-100">模型管理</h1>
-        <button onClick={openCreate} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-lg transition-colors">新建模型</button>
+        <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>新建模型</Button>
       </div>
-      <Table
-        columns={[
-          { key: 'name', header: '名称' },
-          { key: 'provider', header: '提供商' },
-          { key: 'price_input', header: '输入价格' },
-          { key: 'price_output', header: '输出价格' },
-          {
-            key: 'actions', header: '操作', width: '120px',
-            render: (item) => (
-              <div className="flex items-center gap-2">
-                <button onClick={(e) => { e.stopPropagation(); openEdit(item as unknown as AIModel) }} className="text-xs text-indigo-400 hover:text-indigo-300">编辑</button>
-                <button onClick={(e) => { e.stopPropagation(); handleDelete(item.id as string) }} className="text-xs text-rose-400 hover:text-rose-300">删除</button>
-              </div>
-            ),
-          },
-        ]}
-        data={data?.items || []}
-        keyExtractor={(item) => item.id}
-        searchable
-        searchKeys={['name', 'provider']}
-      />
-      <Sheet open={drawerOpen} onClose={() => setDrawerOpen(false)} title={editing ? '编辑模型' : '新建模型'}>
-        <div className="space-y-4">
-          <div>
-            <Label htmlFor="model-name">模型名称 <span className="text-rose-400">*</span></Label>
-            <input id="model-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50" />
-          </div>
-          <div>
-            <Label htmlFor="model-provider">提供商 <span className="text-rose-400">*</span></Label>
-            <input id="model-provider" value={form.provider} onChange={(e) => setForm({ ...form, provider: e.target.value })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50" />
-          </div>
-          <div>
-            <Label htmlFor="model-price-input">输入价格 <span className="text-rose-400">*</span></Label>
-            <input id="model-price-input" type="number" value={form.price_input} onChange={(e) => setForm({ ...form, price_input: Number(e.target.value) })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50" />
-          </div>
-          <div>
-            <Label htmlFor="model-price-output">输出价格 <span className="text-rose-400">*</span></Label>
-            <input id="model-price-output" type="number" value={form.price_output} onChange={(e) => setForm({ ...form, price_output: Number(e.target.value) })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50" />
-          </div>
-        </div>
-        <div className="flex justify-end gap-3 mt-6">
-          <button onClick={() => setDrawerOpen(false)} className="px-4 py-2 text-sm text-deep-300 hover:text-deep-100 transition-colors">取消</button>
-          <button onClick={handleSave} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-lg transition-colors">保存</button>
-        </div>
-      </Sheet>
+      <Table columns={columns} dataSource={data} rowKey="id" pagination={{ pageSize: 20, showTotal: (t) => `共 ${t} 条` }} size="middle" />
+      <Drawer title={editing ? '编辑模型' : '新建模型'} open={drawerOpen} onClose={() => setDrawerOpen(false)} width={480} destroyOnClose>
+        <Form form={form} layout="vertical">
+          <Form.Item name="name" label="模型名称" rules={[{ required: true, message: '请输入模型名称' }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item name="provider" label="提供商" rules={[{ required: true, message: '请输入提供商' }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item name="price_input" label="输入价格" rules={[{ required: true, message: '请输入输入价格' }]}>
+            <InputNumber style={{ width: '100%' }} min={0} step={0.0001} />
+          </Form.Item>
+          <Form.Item name="price_output" label="输出价格" rules={[{ required: true, message: '请输入输出价格' }]}>
+            <InputNumber style={{ width: '100%' }} min={0} step={0.0001} />
+          </Form.Item>
+          <Form.Item>
+            <Button type="primary" onClick={handleSave} block>保存</Button>
+          </Form.Item>
+        </Form>
+      </Drawer>
     </div>
   )
 }

@@ -1,93 +1,87 @@
 import { useEffect, useState, useCallback } from 'react'
-import { Table } from '../../components/ui/table'
-import { Sheet } from '../../components/ui/sheet'
-import { Label } from '../../components/ui/label'
+import { Table, Button, Drawer, Form, Input, InputNumber, Popconfirm } from 'antd'
+import { PlusOutlined } from '@ant-design/icons'
 import { fetchProducts, createProduct, updateProduct, deleteProduct } from '../../api/products'
-import type { Product, PaginatedData } from '../../types'
+import type { Product } from '../../types'
+import type { ColumnsType } from 'antd/es/table'
 
 export default function ProductManagement() {
-  const [data, setData] = useState<PaginatedData<Product> | null>(null)
+  const [data, setData] = useState<Product[]>([])
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [editing, setEditing] = useState<Product | null>(null)
-  const [form, setForm] = useState({ name: '', description: '', price: 0 })
+  const [form] = Form.useForm()
 
   const load = useCallback(async () => {
-    try { setData((await fetchProducts()).data) } catch { }
+    try { setData((await fetchProducts()).data?.items || []) } catch { }
   }, [])
 
   useEffect(() => { load() }, [load])
 
   const openCreate = () => {
     setEditing(null)
-    setForm({ name: '', description: '', price: 0 })
+    form.resetFields()
     setDrawerOpen(true)
   }
 
-  const openEdit = (product: Product) => {
-    setEditing(product)
-    setForm({ name: product.name, description: product.description || '', price: product.price })
+  const openEdit = (record: Product) => {
+    setEditing(record)
+    form.setFieldsValue(record)
     setDrawerOpen(true)
   }
 
   const handleSave = async () => {
-    if (editing) await updateProduct(editing.id, form)
-    else await createProduct(form)
+    const values = await form.validateFields()
+    if (editing) await updateProduct(editing.id, values)
+    else await createProduct(values)
     setDrawerOpen(false)
     load()
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('确定删除此产品？')) return
     await deleteProduct(id)
     load()
   }
+
+  const columns: ColumnsType<Product> = [
+    { title: '名称', dataIndex: 'name', key: 'name' },
+    { title: '描述', dataIndex: 'description', key: 'description', ellipsis: true },
+    { title: '价格', dataIndex: 'price', key: 'price' },
+    {
+      title: '操作', key: 'actions', width: 140,
+      render: (_: unknown, record: Product) => (
+        <div className="flex gap-2">
+          <Button type="link" size="small" onClick={() => openEdit(record)}>编辑</Button>
+          <Popconfirm title="确定删除此产品？" onConfirm={() => handleDelete(record.id)}>
+            <Button type="link" size="small" danger>删除</Button>
+          </Popconfirm>
+        </div>
+      ),
+    },
+  ]
 
   return (
     <div className="animate-fade-in">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-heading font-bold text-deep-100">产品管理</h1>
-        <button onClick={openCreate} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-lg transition-colors">新建产品</button>
+        <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>新建产品</Button>
       </div>
-      <Table
-        columns={[
-          { key: 'name', header: '名称' },
-          { key: 'description', header: '描述' },
-          { key: 'price', header: '价格' },
-          {
-            key: 'actions', header: '操作', width: '120px',
-            render: (item) => (
-              <div className="flex items-center gap-2">
-                <button onClick={(e) => { e.stopPropagation(); openEdit(item as unknown as Product) }} className="text-xs text-indigo-400 hover:text-indigo-300">编辑</button>
-                <button onClick={(e) => { e.stopPropagation(); handleDelete(item.id as string) }} className="text-xs text-rose-400 hover:text-rose-300">删除</button>
-              </div>
-            ),
-          },
-        ]}
-        data={data?.items || []}
-        keyExtractor={(item) => item.id}
-        searchable
-        searchKeys={['name', 'description']}
-      />
-      <Sheet open={drawerOpen} onClose={() => setDrawerOpen(false)} title={editing ? '编辑产品' : '新建产品'}>
-        <div className="space-y-4">
-          <div>
-            <Label htmlFor="product-name">名称 <span className="text-rose-400">*</span></Label>
-            <input id="product-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50" />
-          </div>
-          <div>
-            <Label htmlFor="product-desc">描述</Label>
-            <textarea id="product-desc" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50 min-h-[80px] resize-y" />
-          </div>
-          <div>
-            <Label htmlFor="product-price">价格 <span className="text-rose-400">*</span></Label>
-            <input id="product-price" type="number" value={form.price} onChange={(e) => setForm({ ...form, price: Number(e.target.value) })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50" />
-          </div>
-        </div>
-        <div className="flex justify-end gap-3 mt-6">
-          <button onClick={() => setDrawerOpen(false)} className="px-4 py-2 text-sm text-deep-300 hover:text-deep-100 transition-colors">取消</button>
-          <button onClick={handleSave} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-lg transition-colors">保存</button>
-        </div>
-      </Sheet>
+      <Table columns={columns} dataSource={data} rowKey="id" pagination={{ pageSize: 20, showTotal: (t) => `共 ${t} 条` }} size="middle" />
+      <Drawer title={editing ? '编辑产品' : '新建产品'} open={drawerOpen} onClose={() => setDrawerOpen(false)} width={480} destroyOnClose>
+        <Form form={form} layout="vertical">
+          <Form.Item name="name" label="名称" rules={[{ required: true, message: '请输入名称' }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item name="description" label="描述">
+            <Input.TextArea rows={3} />
+          </Form.Item>
+          <Form.Item name="price" label="价格" rules={[{ required: true, message: '请输入价格' }]}>
+            <InputNumber style={{ width: '100%' }} min={0} step={0.01} />
+          </Form.Item>
+          <Form.Item>
+            <Button type="primary" onClick={handleSave} block>保存</Button>
+          </Form.Item>
+        </Form>
+      </Drawer>
     </div>
   )
 }

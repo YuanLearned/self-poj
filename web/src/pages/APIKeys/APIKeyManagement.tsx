@@ -1,98 +1,94 @@
 import { useEffect, useState, useCallback } from 'react'
-import { Table } from '../../components/ui/table'
-import { Sheet } from '../../components/ui/sheet'
-import { Label } from '../../components/ui/label'
+import { Table, Button, Drawer, Form, Input, Popconfirm } from 'antd'
+import { PlusOutlined } from '@ant-design/icons'
 import { fetchAPIKeys, createAPIKey, updateAPIKey, deleteAPIKey } from '../../api/apikeys'
-import type { APIKey, PaginatedData } from '../../types'
+import type { APIKey } from '../../types'
+import type { ColumnsType } from 'antd/es/table'
 
 export default function APIKeyManagement() {
-  const [data, setData] = useState<PaginatedData<APIKey> | null>(null)
+  const [data, setData] = useState<APIKey[]>([])
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [editing, setEditing] = useState<APIKey | null>(null)
-  const [form, setForm] = useState({ name: '', provider: '', api_key: '', base_url: '' })
+  const [form] = Form.useForm()
 
   const load = useCallback(async () => {
-    try { setData((await fetchAPIKeys()).data) } catch { }
+    try { setData((await fetchAPIKeys()).data?.items || []) } catch { }
   }, [])
 
   useEffect(() => { load() }, [load])
 
   const openCreate = () => {
     setEditing(null)
-    setForm({ name: '', provider: '', api_key: '', base_url: '' })
+    form.resetFields()
     setDrawerOpen(true)
   }
 
-  const openEdit = (key: APIKey) => {
-    setEditing(key)
-    setForm({ name: key.name, provider: key.provider, api_key: key.api_key, base_url: key.base_url })
+  const openEdit = (record: APIKey) => {
+    setEditing(record)
+    form.setFieldsValue(record)
     setDrawerOpen(true)
   }
 
   const handleSave = async () => {
-    if (editing) await updateAPIKey(editing.id, form)
-    else await createAPIKey(form)
+    const values = await form.validateFields()
+    if (editing) await updateAPIKey(editing.id, values)
+    else await createAPIKey(values)
     setDrawerOpen(false)
     load()
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('确定删除此密钥？')) return
     await deleteAPIKey(id)
     load()
   }
+
+  const columns: ColumnsType<APIKey> = [
+    { title: '名称', dataIndex: 'name', key: 'name' },
+    { title: '提供商', dataIndex: 'provider', key: 'provider' },
+    {
+      title: '密钥', dataIndex: 'api_key', key: 'api_key',
+      render: (v: string) => <code>••••{v.slice(-4)}</code>,
+    },
+    { title: 'Base URL', dataIndex: 'base_url', key: 'base_url', ellipsis: true },
+    {
+      title: '操作', key: 'actions', width: 140,
+      render: (_: unknown, record: APIKey) => (
+        <div className="flex gap-2">
+          <Button type="link" size="small" onClick={() => openEdit(record)}>编辑</Button>
+          <Popconfirm title="确定删除此密钥？" onConfirm={() => handleDelete(record.id)}>
+            <Button type="link" size="small" danger>删除</Button>
+          </Popconfirm>
+        </div>
+      ),
+    },
+  ]
 
   return (
     <div className="animate-fade-in">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-heading font-bold text-deep-100">API 密钥管理</h1>
-        <button onClick={openCreate} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-lg transition-colors">新建密钥</button>
+        <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>新建密钥</Button>
       </div>
-      <Table
-        columns={[
-          { key: 'name', header: '名称' },
-          { key: 'provider', header: '提供商' },
-          { key: 'api_key', header: '密钥', render: (item) => <span className="text-deep-400 font-mono">••••{String(item.api_key).slice(-4)}</span> },
-          { key: 'base_url', header: 'Base URL' },
-          {
-            key: 'actions', header: '操作', width: '120px',
-            render: (item) => (
-              <div className="flex items-center gap-2">
-                <button onClick={(e) => { e.stopPropagation(); openEdit(item as unknown as APIKey) }} className="text-xs text-indigo-400 hover:text-indigo-300">编辑</button>
-                <button onClick={(e) => { e.stopPropagation(); handleDelete(item.id as string) }} className="text-xs text-rose-400 hover:text-rose-300">删除</button>
-              </div>
-            ),
-          },
-        ]}
-        data={data?.items || []}
-        keyExtractor={(item) => item.id}
-        searchable
-        searchKeys={['name', 'provider']}
-      />
-      <Sheet open={drawerOpen} onClose={() => setDrawerOpen(false)} title={editing ? '编辑密钥' : '新建密钥'}>
-        <div className="space-y-4">
-          <div>
-            <Label htmlFor="key-name">名称 <span className="text-rose-400">*</span></Label>
-            <input id="key-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50" />
-          </div>
-          <div>
-            <Label htmlFor="key-provider">提供商 <span className="text-rose-400">*</span></Label>
-            <input id="key-provider" value={form.provider} onChange={(e) => setForm({ ...form, provider: e.target.value })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50" />
-          </div>
-          <div>
-            <Label htmlFor="key-value">API 密钥 <span className="text-rose-400">*</span></Label>
-            <input id="key-value" value={form.api_key} onChange={(e) => setForm({ ...form, api_key: e.target.value })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50" />
-          </div>
-          <div>
-            <Label htmlFor="key-base-url">Base URL</Label>
-            <input id="key-base-url" value={form.base_url} onChange={(e) => setForm({ ...form, base_url: e.target.value })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50" />
-          </div>
-        </div>
-        <div className="flex justify-end gap-3 mt-6">
-          <button onClick={() => setDrawerOpen(false)} className="px-4 py-2 text-sm text-deep-300 hover:text-deep-100 transition-colors">取消</button>
-          <button onClick={handleSave} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-lg transition-colors">保存</button>
-        </div>
-      </Sheet>
+      <Table columns={columns} dataSource={data} rowKey="id" pagination={{ pageSize: 20, showTotal: (t) => `共 ${t} 条` }} size="middle" />
+      <Drawer title={editing ? '编辑密钥' : '新建密钥'} open={drawerOpen} onClose={() => setDrawerOpen(false)} width={480} destroyOnClose>
+        <Form form={form} layout="vertical">
+          <Form.Item name="name" label="名称" rules={[{ required: true, message: '请输入名称' }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item name="provider" label="提供商" rules={[{ required: true, message: '请输入提供商' }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item name="api_key" label="API 密钥" rules={[{ required: true, message: '请输入 API 密钥' }]}>
+            <Input.Password />
+          </Form.Item>
+          <Form.Item name="base_url" label="Base URL">
+            <Input placeholder="https://api.example.com" />
+          </Form.Item>
+          <Form.Item>
+            <Button type="primary" onClick={handleSave} block>保存</Button>
+          </Form.Item>
+        </Form>
+      </Drawer>
     </div>
   )
 }

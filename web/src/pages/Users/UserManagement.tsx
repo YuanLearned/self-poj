@@ -1,97 +1,88 @@
 import { useEffect, useState, useCallback } from 'react'
-import { Table } from '../../components/ui/table'
-import { Sheet } from '../../components/ui/sheet'
-import { Label } from '../../components/ui/label'
+import { Table, Button, Modal, Form, Input, InputNumber, Popconfirm } from 'antd'
+import { PlusOutlined } from '@ant-design/icons'
 import { fetchUsers, createUser, updateUser, deleteUser } from '../../api/users'
-import type { User, PaginatedData } from '../../types'
+import type { User } from '../../types'
+import type { ColumnsType } from 'antd/es/table'
 
 export default function UserManagement() {
-  const [data, setData] = useState<PaginatedData<User> | null>(null)
-  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [data, setData] = useState<User[]>([])
+  const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<User | null>(null)
-  const [form, setForm] = useState({ name: '', email: '', age: 0 })
+  const [form] = Form.useForm()
 
   const load = useCallback(async () => {
-    try { setData((await fetchUsers()).data) } catch { }
+    try { setData((await fetchUsers()).data?.items || []) } catch { }
   }, [])
 
   useEffect(() => { load() }, [load])
 
   const openCreate = () => {
     setEditing(null)
-    setForm({ name: '', email: '', age: 0 })
-    setDrawerOpen(true)
+    form.resetFields()
+    setModalOpen(true)
   }
 
-  const openEdit = (user: User) => {
-    setEditing(user)
-    setForm({ name: user.name, email: user.email, age: user.age || 0 })
-    setDrawerOpen(true)
+  const openEdit = (record: User) => {
+    setEditing(record)
+    form.setFieldsValue(record)
+    setModalOpen(true)
   }
 
   const handleSave = async () => {
-    if (editing) await updateUser(editing.id, form)
-    else await createUser(form)
-    setDrawerOpen(false)
+    const values = await form.validateFields()
+    if (editing) await updateUser(editing.id, values)
+    else await createUser(values)
+    setModalOpen(false)
     load()
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('确定删除此用户？')) return
     await deleteUser(id)
     load()
   }
+
+  const columns: ColumnsType<User> = [
+    { title: '名称', dataIndex: 'name', key: 'name' },
+    { title: '邮箱', dataIndex: 'email', key: 'email' },
+    { title: '年龄', dataIndex: 'age', key: 'age', width: 80 },
+    {
+      title: '创建时间', dataIndex: 'created_at', key: 'created_at', width: 120,
+      render: (v: string) => new Date(v).toLocaleDateString('zh-CN'),
+    },
+    {
+      title: '操作', key: 'actions', width: 140,
+      render: (_: unknown, record: User) => (
+        <div className="flex gap-2">
+          <Button type="link" size="small" onClick={() => openEdit(record)}>编辑</Button>
+          <Popconfirm title="确定删除此用户？" onConfirm={() => handleDelete(record.id)}>
+            <Button type="link" size="small" danger>删除</Button>
+          </Popconfirm>
+        </div>
+      ),
+    },
+  ]
 
   return (
     <div className="animate-fade-in">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-heading font-bold text-deep-100">用户管理</h1>
-        <button onClick={openCreate} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-lg transition-colors">新建用户</button>
+        <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>新建用户</Button>
       </div>
-      <Table
-        columns={[
-          { key: 'name', header: '名称' },
-          { key: 'email', header: '邮箱' },
-          { key: 'age', header: '年龄' },
-          {
-            key: 'created_at', header: '创建时间',
-            render: (item) => new Date(item.created_at as string).toLocaleDateString('zh-CN'),
-          },
-          {
-            key: 'actions', header: '操作', width: '120px',
-            render: (item) => (
-              <div className="flex items-center gap-2">
-                <button onClick={(e) => { e.stopPropagation(); openEdit(item as unknown as User) }} className="text-xs text-indigo-400 hover:text-indigo-300">编辑</button>
-                <button onClick={(e) => { e.stopPropagation(); handleDelete(item.id as string) }} className="text-xs text-rose-400 hover:text-rose-300">删除</button>
-              </div>
-            ),
-          },
-        ]}
-        data={data?.items || []}
-        keyExtractor={(item) => item.id}
-        searchable
-        searchKeys={['name', 'email']}
-      />
-      <Sheet open={drawerOpen} onClose={() => setDrawerOpen(false)} title={editing ? '编辑用户' : '新建用户'}>
-        <div className="space-y-4">
-          <div>
-            <Label htmlFor="user-name">名称 <span className="text-rose-400">*</span></Label>
-            <input id="user-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50" />
-          </div>
-          <div>
-            <Label htmlFor="user-email">邮箱 <span className="text-rose-400">*</span></Label>
-            <input id="user-email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50" />
-          </div>
-          <div>
-            <Label htmlFor="user-age">年龄</Label>
-            <input id="user-age" type="number" value={form.age} onChange={(e) => setForm({ ...form, age: Number(e.target.value) })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50" />
-          </div>
-        </div>
-        <div className="flex justify-end gap-3 mt-6">
-          <button onClick={() => setDrawerOpen(false)} className="px-4 py-2 text-sm text-deep-300 hover:text-deep-100 transition-colors">取消</button>
-          <button onClick={handleSave} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-lg transition-colors">保存</button>
-        </div>
-      </Sheet>
+      <Table columns={columns} dataSource={data} rowKey="id" pagination={{ pageSize: 20, showTotal: (t) => `共 ${t} 条` }} size="middle" />
+      <Modal title={editing ? '编辑用户' : '新建用户'} open={modalOpen} onCancel={() => setModalOpen(false)} onOk={handleSave} destroyOnClose>
+        <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
+          <Form.Item name="name" label="名称" rules={[{ required: true, message: '请输入名称' }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item name="email" label="邮箱" rules={[{ required: true, type: 'email', message: '请输入有效邮箱' }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item name="age" label="年龄">
+            <InputNumber min={0} max={150} style={{ width: '100%' }} />
+          </Form.Item>
+        </Form>
+      </Modal>
     </div>
   )
 }
