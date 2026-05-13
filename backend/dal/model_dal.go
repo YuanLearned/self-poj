@@ -58,6 +58,10 @@ func (d *ModelDAL) ListModels(ctx context.Context) ([]*ent.Model, error) {
 	return models, nil
 }
 
+func (d *ModelDAL) CountModels(ctx context.Context) (int, error) {
+	return d.client.Model.Query().Count(ctx)
+}
+
 func (d *ModelDAL) ListModelsByProvider(ctx context.Context, provider string) ([]*ent.Model, error) {
 	models, err := d.client.Model.Query().
 		WithAPIKey().

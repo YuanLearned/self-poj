@@ -113,6 +113,22 @@ export interface CreateConversationRequest {
   model_id?: string
 }
 
+export interface DashboardStats {
+  conversations: number
+  models: number
+  api_keys: number
+  users: number
+  recent_chats: RecentChatItem[]
+}
+
+export interface RecentChatItem {
+  id: string
+  title: string
+  model_name: string
+  updated_at: string
+  cost: number
+}
+
 export interface HealthStatus {
   status: string
   uptime: string

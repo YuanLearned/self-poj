@@ -9,6 +9,9 @@ database:
   driver: "sqlite3"
   dsn: ":memory:?_fk=1"
 
+grpc:
+  address: "localhost:50051"
+
 log:
   enabled: true
   level: "info"

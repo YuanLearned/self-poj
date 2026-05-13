@@ -29,6 +29,7 @@ func SetupRouter(cfg *config.Config) *gin.Engine {
 
 	api := r.Group("/api/v1")
 	{
+		api.GET("/dashboard/stats", handlers.GetDashboardStats)
 		api.GET("/hello", handlers.HelloWorld)
 		api.GET("/codes", handlers.GetAllCodes)
 		api.GET("/codes/export", handlers.ExportCodes)

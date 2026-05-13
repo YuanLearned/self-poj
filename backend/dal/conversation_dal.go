@@ -85,6 +85,22 @@ func (d *ConversationDAL) UpdateConversation(ctx context.Context, id, title, sys
 	return conv, nil
 }
 
+func (d *ConversationDAL) CountConversations(ctx context.Context) (int, error) {
+	return d.client.Conversation.Query().Count(ctx)
+}
+
+func (d *ConversationDAL) GetRecentConversations(ctx context.Context, limit int) ([]*ent.Conversation, error) {
+	convs, err := d.client.Conversation.Query().
+		WithModel().
+		Order(ent.Desc(conversation.FieldUpdatedAt)).
+		Limit(limit).
+		All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get recent conversations: %w", err)
+	}
+	return convs, nil
+}
+
 func (d *ConversationDAL) UpdateConversationStats(ctx context.Context, id string, inputTokens, outputTokens int, totalCost float64) error {
 	_, err := d.client.Conversation.UpdateOneID(id).
 		AddInputTokens(inputTokens).

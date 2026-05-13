@@ -74,6 +74,10 @@ func (d *APIKeyDAL) UpdateAPIKey(ctx context.Context, id, name, apiKey, baseURL 
 	return key, nil
 }
 
+func (d *APIKeyDAL) CountAPIKeys(ctx context.Context) (int, error) {
+	return d.client.APIKey.Query().Count(ctx)
+}
+
 func (d *APIKeyDAL) DeleteAPIKey(ctx context.Context, id string) error {
 	if err := d.client.APIKey.DeleteOneID(id).Exec(ctx); err != nil {
 		return fmt.Errorf("failed to delete api key: %w", err)

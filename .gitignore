@@ -36,6 +36,7 @@ Thumbs.db
 backend/vendor/
 
 # Config
+config.yaml
 backend/config.yaml
 
 # Web Frontend
