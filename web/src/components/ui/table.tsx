@@ -8,7 +8,7 @@ interface Column<T> {
   width?: string
 }
 
-interface DataTableProps<T> {
+interface TableProps<T> {
   columns: Column<T>[]
   data: T[]
   keyExtractor: (item: T) => string
@@ -18,9 +18,9 @@ interface DataTableProps<T> {
   searchKeys?: string[]
 }
 
-export default function DataTable<T extends Record<string, any>>({
+export function Table<T extends Record<string, any>>({
   columns, data, keyExtractor, onRowClick, pageSize = 20, searchable, searchKeys,
-}: DataTableProps<T>) {
+}: TableProps<T>) {
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
 

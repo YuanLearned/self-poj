@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router'
-import DataTable from '../../components/DataTable/DataTable'
+import { Table } from '../../components/ui/table'
 import { fetchConversations, deleteConversation } from '../../api/conversations'
 import type { Conversation, PaginatedData } from '../../types'
 

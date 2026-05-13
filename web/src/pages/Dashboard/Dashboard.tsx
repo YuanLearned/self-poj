@@ -18,10 +18,10 @@ export default function Dashboard() {
     <div className="animate-fade-in">
       <h1 className="text-2xl font-heading font-bold text-deep-100 mb-6">控制台</h1>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <StatCard icon={<MessageSquare size={20} />} label="对话数" value={String(stats?.conversations ?? '-')} />
-        <StatCard icon={<Cpu size={20} />} label="模型数" value={String(stats?.models ?? '-')} />
-        <StatCard icon={<Key size={20} />} label="API 密钥" value={String(stats?.api_keys ?? '-')} />
-        <StatCard icon={<Users size={20} />} label="用户数" value={String(stats?.users ?? '-')} />
+        <Card icon={<MessageSquare size={20} />} label="对话数" value={String(stats?.conversations ?? '-')} />
+        <Card icon={<Cpu size={20} />} label="模型数" value={String(stats?.models ?? '-')} />
+        <Card icon={<Key size={20} />} label="API 密钥" value={String(stats?.api_keys ?? '-')} />
+        <Card icon={<Users size={20} />} label="用户数" value={String(stats?.users ?? '-')} />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-deep-800/50 border border-deep-700 rounded-xl p-6">

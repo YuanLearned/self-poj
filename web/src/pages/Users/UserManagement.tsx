@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
-import DataTable from '../../components/DataTable/DataTable'
-import Drawer from '../../components/Drawer/Drawer'
-import FormField from '../../components/FormField/FormField'
+import { Table } from '../../components/ui/table'
+import { Sheet } from '../../components/ui/sheet'
+import { Label } from '../../components/ui/label'
 import { fetchUsers, createUser, updateUser, deleteUser } from '../../api/users'
 import type { User, PaginatedData } from '../../types'
 
@@ -48,7 +48,7 @@ export default function UserManagement() {
         <h1 className="text-2xl font-heading font-bold text-deep-100">用户管理</h1>
         <button onClick={openCreate} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-lg transition-colors">新建用户</button>
       </div>
-      <DataTable
+      <Table
         columns={[
           { key: 'name', header: '名称' },
           { key: 'email', header: '邮箱' },
@@ -72,21 +72,26 @@ export default function UserManagement() {
         searchable
         searchKeys={['name', 'email']}
       />
-      <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title={editing ? '编辑用户' : '新建用户'}>
-        <FormField label="名称" required>
-          <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50" />
-        </FormField>
-        <FormField label="邮箱" required>
-          <input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50" />
-        </FormField>
-        <FormField label="年龄">
-          <input type="number" value={form.age} onChange={(e) => setForm({ ...form, age: Number(e.target.value) })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50" />
-        </FormField>
+      <Sheet open={drawerOpen} onClose={() => setDrawerOpen(false)} title={editing ? '编辑用户' : '新建用户'}>
+        <div className="space-y-4">
+          <div>
+            <Label htmlFor="user-name">名称 <span className="text-rose-400">*</span></Label>
+            <input id="user-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50" />
+          </div>
+          <div>
+            <Label htmlFor="user-email">邮箱 <span className="text-rose-400">*</span></Label>
+            <input id="user-email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50" />
+          </div>
+          <div>
+            <Label htmlFor="user-age">年龄</Label>
+            <input id="user-age" type="number" value={form.age} onChange={(e) => setForm({ ...form, age: Number(e.target.value) })} className="w-full px-3 py-2 bg-deep-900 border border-deep-600 rounded-lg text-sm text-deep-100 focus:outline-none focus:border-indigo-500/50" />
+          </div>
+        </div>
         <div className="flex justify-end gap-3 mt-6">
           <button onClick={() => setDrawerOpen(false)} className="px-4 py-2 text-sm text-deep-300 hover:text-deep-100 transition-colors">取消</button>
           <button onClick={handleSave} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium rounded-lg transition-colors">保存</button>
         </div>
-      </Drawer>
+      </Sheet>
     </div>
   )
 }

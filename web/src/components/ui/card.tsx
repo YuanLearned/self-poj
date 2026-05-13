@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
+import { cn } from '../../lib/utils'
 
-interface StatCardProps {
+interface CardProps {
   icon: ReactNode
   label: string
   value: string | number
@@ -8,7 +9,7 @@ interface StatCardProps {
   trendUp?: boolean
 }
 
-export default function StatCard({ icon, label, value, trend, trendUp }: StatCardProps) {
+export function Card({ icon, label, value, trend, trendUp }: CardProps) {
   return (
     <div className="bg-deep-800/50 border border-deep-700 rounded-xl p-5 hover:border-deep-600 transition-all duration-300 hover:translate-y-[-2px]">
       <div className="flex items-start justify-between mb-3">
@@ -16,9 +17,10 @@ export default function StatCard({ icon, label, value, trend, trendUp }: StatCar
           {icon}
         </div>
         {trend && (
-          <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-            trendUp ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'
-          }`}>
+          <span className={cn(
+            'text-xs font-medium px-2 py-0.5 rounded-full',
+            trendUp ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400',
+          )}>
             {trend}
           </span>
         )}
