@@ -30,9 +30,9 @@ func (Conversation) Fields() []ent.Field {
 		field.String("user_id").
 			NotEmpty().
 			Comment("用户ID"),
-		field.JSON("system_prompt", map[string]interface{}{}).
-			Optional().
-			Comment("系统提示词配置"),
+		field.Text("system_prompt").
+    Optional().
+    Comment("系统提示词配置"),
 		field.JSON("params", map[string]interface{}{}).
 			Optional().
 			Comment("对话参数配置"),

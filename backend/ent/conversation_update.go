@@ -59,8 +59,16 @@ func (_u *ConversationUpdate) SetNillableUserID(v *string) *ConversationUpdate {
 }
 
 // SetSystemPrompt sets the "system_prompt" field.
-func (_u *ConversationUpdate) SetSystemPrompt(v map[string]interface{}) *ConversationUpdate {
+func (_u *ConversationUpdate) SetSystemPrompt(v string) *ConversationUpdate {
 	_u.mutation.SetSystemPrompt(v)
+	return _u
+}
+
+// SetNillableSystemPrompt sets the "system_prompt" field if the given value is not nil.
+func (_u *ConversationUpdate) SetNillableSystemPrompt(v *string) *ConversationUpdate {
+	if v != nil {
+		_u.SetSystemPrompt(*v)
+	}
 	return _u
 }
 
@@ -381,10 +389,10 @@ func (_u *ConversationUpdate) sqlSave(ctx context.Context) (_node int, err error
 		_spec.SetField(conversation.FieldUserID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.SystemPrompt(); ok {
-		_spec.SetField(conversation.FieldSystemPrompt, field.TypeJSON, value)
+		_spec.SetField(conversation.FieldSystemPrompt, field.TypeString, value)
 	}
 	if _u.mutation.SystemPromptCleared() {
-		_spec.ClearField(conversation.FieldSystemPrompt, field.TypeJSON)
+		_spec.ClearField(conversation.FieldSystemPrompt, field.TypeString)
 	}
 	if value, ok := _u.mutation.Params(); ok {
 		_spec.SetField(conversation.FieldParams, field.TypeJSON, value)
@@ -554,8 +562,16 @@ func (_u *ConversationUpdateOne) SetNillableUserID(v *string) *ConversationUpdat
 }
 
 // SetSystemPrompt sets the "system_prompt" field.
-func (_u *ConversationUpdateOne) SetSystemPrompt(v map[string]interface{}) *ConversationUpdateOne {
+func (_u *ConversationUpdateOne) SetSystemPrompt(v string) *ConversationUpdateOne {
 	_u.mutation.SetSystemPrompt(v)
+	return _u
+}
+
+// SetNillableSystemPrompt sets the "system_prompt" field if the given value is not nil.
+func (_u *ConversationUpdateOne) SetNillableSystemPrompt(v *string) *ConversationUpdateOne {
+	if v != nil {
+		_u.SetSystemPrompt(*v)
+	}
 	return _u
 }
 
@@ -906,10 +922,10 @@ func (_u *ConversationUpdateOne) sqlSave(ctx context.Context) (_node *Conversati
 		_spec.SetField(conversation.FieldUserID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.SystemPrompt(); ok {
-		_spec.SetField(conversation.FieldSystemPrompt, field.TypeJSON, value)
+		_spec.SetField(conversation.FieldSystemPrompt, field.TypeString, value)
 	}
 	if _u.mutation.SystemPromptCleared() {
-		_spec.ClearField(conversation.FieldSystemPrompt, field.TypeJSON)
+		_spec.ClearField(conversation.FieldSystemPrompt, field.TypeString)
 	}
 	if value, ok := _u.mutation.Params(); ok {
 		_spec.SetField(conversation.FieldParams, field.TypeJSON, value)

@@ -11,6 +11,11 @@ type Config struct {
 	Server   ServerConfig   `mapstructure:"server"`
 	Database DatabaseConfig `mapstructure:"database"`
 	Log      LogConfig      `mapstructure:"log"`
+	GRPC     GRPCConfig     `mapstructure:"grpc"`
+}
+
+type GRPCConfig struct {
+	Address string `mapstructure:"address"`
 }
 
 type ServerConfig struct {

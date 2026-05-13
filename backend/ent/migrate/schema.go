@@ -43,7 +43,7 @@ var (
 		{Name: "id", Type: field.TypeString, Unique: true},
 		{Name: "title", Type: field.TypeString, Size: 500},
 		{Name: "user_id", Type: field.TypeString},
-		{Name: "system_prompt", Type: field.TypeJSON, Nullable: true},
+		{Name: "system_prompt", Type: field.TypeString, Nullable: true, Size: 2147483647},
 		{Name: "params", Type: field.TypeJSON, Nullable: true},
 		{Name: "message_count", Type: field.TypeInt, Default: 0},
 		{Name: "input_tokens", Type: field.TypeInt, Default: 0},

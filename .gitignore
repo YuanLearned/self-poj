@@ -32,6 +32,19 @@ Thumbs.db
 # Logs
 *.log
 
+# Vendor
+backend/vendor/
+
+# Config
+backend/config.yaml
+
+# Web Frontend
+web/node_modules/
+web/dist/
+
+# pnpm
+.pnpm-store/
+
 # Temporary
 tmp/
 temp/

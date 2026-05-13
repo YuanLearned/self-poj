@@ -3,7 +3,6 @@ package handlers
 import (
 	"github.com/gin-gonic/gin"
 
-	apperrors "gin-demo/internal/errors"
 	"gin-demo/dal"
 	"gin-demo/internal/database"
 	"gin-demo/internal/response"

@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"gin-demo/ent"
+	"gin-demo/ent/conversation"
 	"gin-demo/ent/message"
 )
 
@@ -40,7 +41,7 @@ func (d *MessageDAL) CreateMessage(ctx context.Context, role, content, contentTy
 
 func (d *MessageDAL) GetMessagesByConversationID(ctx context.Context, conversationID string) ([]*ent.Message, error) {
 	msgs, err := d.client.Message.Query().
-		Where(message.ConversationID(conversationID)).
+		Where(message.HasConversationWith(conversation.IDEQ(conversationID))).
 		Order(ent.Asc(message.FieldSequence)).
 		All(ctx)
 	if err != nil {
@@ -51,7 +52,7 @@ func (d *MessageDAL) GetMessagesByConversationID(ctx context.Context, conversati
 
 func (d *MessageDAL) GetNextSequence(ctx context.Context, conversationID string) (int, error) {
 	count, err := d.client.Message.Query().
-		Where(message.ConversationID(conversationID)).
+		Where(message.HasConversationWith(conversation.IDEQ(conversationID))).
 		Count(ctx)
 	if err != nil {
 		return 0, fmt.Errorf("failed to get next sequence: %w", err)

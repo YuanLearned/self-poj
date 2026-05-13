@@ -33,6 +33,8 @@ type Usage struct {
 	TotalTokens      int
 }
 
+var globalAIService *AIService
+
 type AIService struct {
 	grpcClient *GrpcAIClient
 }
@@ -48,6 +50,19 @@ func NewAIService(grpcAddr string) (*AIService, error) {
 	}, nil
 }
 
+func InitGlobalAIService(grpcAddr string) error {
+	svc, err := NewAIService(grpcAddr)
+	if err != nil {
+		return fmt.Errorf("failed to init global AI service: %w", err)
+	}
+	globalAIService = svc
+	return nil
+}
+
+func GetAIService() *AIService {
+	return globalAIService
+}
+
 func (s *AIService) Chat(ctx context.Context, model *ent.Model, apiKey *ent.APIKey, messages []Message) (*ChatResponse, error) {
 	if s.grpcClient == nil {
 		return nil, fmt.Errorf("AI service not connected")
@@ -61,4 +76,10 @@ func (s *AIService) Close() error {
 		return s.grpcClient.Close()
 	}
 	return nil
+}
+
+func CloseGlobalAIService() {
+	if globalAIService != nil {
+		_ = globalAIService.Close()
+	}
 }

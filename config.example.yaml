@@ -6,5 +6,8 @@ database:
   driver: "sqlite3"
   dsn: "file:ent?mode=memory&cache=shared&_fk=1"
 
+grpc:
+  address: "localhost:50051"
+
 log:
   level: "info"

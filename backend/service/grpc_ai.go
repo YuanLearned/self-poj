@@ -3,7 +3,6 @@ package service
 import (
 	"context"
 	"fmt"
-	"time"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -19,10 +18,9 @@ type GrpcAIClient struct {
 func NewGrpcAIClient(addr string) (*GrpcAIClient, error) {
 	conn, err := grpc.Dial(addr,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithTimeout(60*time.Second),
 	)
 	if err != nil {
-		return nil, fmt.Errorf("failed to connect to AI service: %w", err)
+		return nil, fmt.Errorf("failed to create AI service client: %w", err)
 	}
 
 	return &GrpcAIClient{
@@ -43,7 +41,7 @@ func (c *GrpcAIClient) Chat(ctx context.Context, model, provider, apiKey, baseUR
 	req := &pb.ChatRequest{
 		Model:    model,
 		Provider: provider,
-		APIKey:   apiKey,
+		ApiKey:   apiKey,
 		BaseUrl:  baseURL,
 		Messages: pbMessages,
 	}

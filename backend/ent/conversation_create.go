@@ -35,8 +35,16 @@ func (_c *ConversationCreate) SetUserID(v string) *ConversationCreate {
 }
 
 // SetSystemPrompt sets the "system_prompt" field.
-func (_c *ConversationCreate) SetSystemPrompt(v map[string]interface{}) *ConversationCreate {
+func (_c *ConversationCreate) SetSystemPrompt(v string) *ConversationCreate {
 	_c.mutation.SetSystemPrompt(v)
+	return _c
+}
+
+// SetNillableSystemPrompt sets the "system_prompt" field if the given value is not nil.
+func (_c *ConversationCreate) SetNillableSystemPrompt(v *string) *ConversationCreate {
+	if v != nil {
+		_c.SetSystemPrompt(*v)
+	}
 	return _c
 }
 
@@ -383,7 +391,7 @@ func (_c *ConversationCreate) createSpec() (*Conversation, *sqlgraph.CreateSpec)
 		_node.UserID = value
 	}
 	if value, ok := _c.mutation.SystemPrompt(); ok {
-		_spec.SetField(conversation.FieldSystemPrompt, field.TypeJSON, value)
+		_spec.SetField(conversation.FieldSystemPrompt, field.TypeString, value)
 		_node.SystemPrompt = value
 	}
 	if value, ok := _c.mutation.Params(); ok {

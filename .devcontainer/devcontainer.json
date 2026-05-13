@@ -95,6 +95,7 @@
 
     "forwardPorts": [
         8080,
+        5173,
         8123,
         9000
     ],
@@ -102,6 +103,10 @@
     "portsAttributes": {
         "8080": {
             "label": "Gin Server",
+            "onAutoForward": "openPreview"
+        },
+        "5173": {
+            "label": "Vite Dev Server",
             "onAutoForward": "openPreview"
         },
         "8123": {

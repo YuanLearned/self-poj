@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   base:
     build:
@@ -35,7 +33,9 @@ services:
       context: .
       dockerfile: .devcontainer/docker/app/Dockerfile
     container_name: gin-dev
-    network_mode: host
+    ports:
+      - "8080:8080"
+      - "5173:5173"
     volumes:
       - .:/workspace:cached
       - go-cache:/go/pkg/mod
@@ -43,16 +43,31 @@ services:
       - GOPATH=/go
       - GIN_MODE=debug
       - SERVER_ADDRESS=0.0.0.0:8080
-      - CLICKHOUSE_HOST=localhost
+      - CLICKHOUSE_HOST=clickhouse
       - CLICKHOUSE_PORT=9000
       - CLICKHOUSE_USER=admin
       - CLICKHOUSE_PASSWORD=admin123
       - CLICKHOUSE_DATABASE=gin_logs
+      - GRPC_ADDRESS=gin-ai-service:50051
     depends_on:
       clickhouse:
         condition: service_healthy
     tty: true
     stdin_open: true
+
+  ai-service:
+    build:
+      context: ./ai_service
+      dockerfile: Dockerfile
+    container_name: gin-ai-service
+    ports:
+      - "50051:50051"
+    environment:
+      - GRPC_PORT=50051
+    volumes:
+      - ./ai_service:/app
+    profiles:
+      - ai
 
 volumes:
   go-cache:

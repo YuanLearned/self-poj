@@ -8,8 +8,8 @@ import (
 )
 
 func main() {
-	err := entc.Generate("./schema", &gen.Config{
-		Target: "./",
+	err := entc.Generate("./ent/schema", &gen.Config{
+		Target: "./ent",
 	})
 	if err != nil {
 		log.Fatalf("running ent codegen: %v", err)

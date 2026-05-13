@@ -44,6 +44,10 @@ func main() {
 	}
 	defer app.CleanupLogger()
 
+	if err := app.InitAIService(); err != nil {
+		log.Printf("Warning: Failed to initialize AI service: %v", err)
+	}
+
 	r := router.SetupRouter(app.GetConfig())
 
 	server := &http.Server{

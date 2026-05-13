@@ -889,7 +889,7 @@ type ConversationMutation struct {
 	id               *string
 	title            *string
 	user_id          *string
-	system_prompt    *map[string]interface{}
+	system_prompt    *string
 	params           *map[string]interface{}
 	message_count    *int
 	addmessage_count *int
@@ -1091,12 +1091,12 @@ func (m *ConversationMutation) ResetUserID() {
 }
 
 // SetSystemPrompt sets the "system_prompt" field.
-func (m *ConversationMutation) SetSystemPrompt(value map[string]interface{}) {
-	m.system_prompt = &value
+func (m *ConversationMutation) SetSystemPrompt(s string) {
+	m.system_prompt = &s
 }
 
 // SystemPrompt returns the value of the "system_prompt" field in the mutation.
-func (m *ConversationMutation) SystemPrompt() (r map[string]interface{}, exists bool) {
+func (m *ConversationMutation) SystemPrompt() (r string, exists bool) {
 	v := m.system_prompt
 	if v == nil {
 		return
@@ -1107,7 +1107,7 @@ func (m *ConversationMutation) SystemPrompt() (r map[string]interface{}, exists 
 // OldSystemPrompt returns the old "system_prompt" field's value of the Conversation entity.
 // If the Conversation object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConversationMutation) OldSystemPrompt(ctx context.Context) (v map[string]interface{}, err error) {
+func (m *ConversationMutation) OldSystemPrompt(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldSystemPrompt is only allowed on UpdateOne operations")
 	}
@@ -1822,7 +1822,7 @@ func (m *ConversationMutation) SetField(name string, value ent.Value) error {
 		m.SetUserID(v)
 		return nil
 	case conversation.FieldSystemPrompt:
-		v, ok := value.(map[string]interface{})
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

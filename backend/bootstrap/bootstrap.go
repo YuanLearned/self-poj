@@ -7,6 +7,7 @@ import (
 	"gin-demo/internal/database"
 	"gin-demo/internal/i18n"
 	"gin-demo/internal/logger"
+	"gin-demo/service"
 )
 
 type Config = config.Config
@@ -77,6 +78,22 @@ func (b *Bootstrap) InitLogger() error {
 	})
 
 	log.Println("Logger initialized successfully")
+	return nil
+}
+
+func (b *Bootstrap) InitAIService() error {
+	grpcAddr := b.config.GRPC.Address
+	if grpcAddr == "" {
+		grpcAddr = "localhost:50051"
+	}
+	if err := service.InitGlobalAIService(grpcAddr); err != nil {
+		log.Printf("Warning: Failed to connect AI service at %s: %v", grpcAddr, err)
+		return nil
+	}
+	log.Printf("AI service connected at %s", grpcAddr)
+	b.cleanup = append(b.cleanup, func() {
+		service.CloseGlobalAIService()
+	})
 	return nil
 }
 

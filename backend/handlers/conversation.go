@@ -273,7 +273,11 @@ func Chat(c *gin.Context) {
 		})
 	}
 
-	aiService := service.NewAIService()
+	aiService := service.GetAIService()
+	if aiService == nil {
+		response.InternalServerError(c, fmt.Errorf("AI service not available"))
+		return
+	}
 	aiResp, err := aiService.Chat(c.Request.Context(), conv.Edges.Model, conv.Edges.Model.Edges.APIKey, aiMessages)
 	if err != nil {
 		response.InternalServerError(c, err)

@@ -96,13 +96,9 @@ func ListModels(c *gin.Context) {
 	provider := c.Query("provider")
 	modelDAL := dal.NewModelDAL(database.GetClient())
 
-	var models []interface{}
-	var err error
-
+	models, err := modelDAL.ListModels(c.Request.Context())
 	if provider != "" {
 		models, err = modelDAL.ListModelsByProvider(c.Request.Context(), provider)
-	} else {
-		models, err = modelDAL.ListModels(c.Request.Context())
 	}
 
 	if err != nil {

@@ -25,7 +25,7 @@ type Conversation struct {
 	// 用户ID
 	UserID string `json:"user_id,omitempty"`
 	// 系统提示词配置
-	SystemPrompt map[string]interface{} `json:"system_prompt,omitempty"`
+	SystemPrompt string `json:"system_prompt,omitempty"`
 	// 对话参数配置
 	Params map[string]interface{} `json:"params,omitempty"`
 	// 消息数量
@@ -87,13 +87,13 @@ func (*Conversation) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case conversation.FieldSystemPrompt, conversation.FieldParams:
+		case conversation.FieldParams:
 			values[i] = new([]byte)
 		case conversation.FieldTotalCost:
 			values[i] = new(sql.NullFloat64)
 		case conversation.FieldMessageCount, conversation.FieldInputTokens, conversation.FieldOutputTokens:
 			values[i] = new(sql.NullInt64)
-		case conversation.FieldID, conversation.FieldTitle, conversation.FieldUserID, conversation.FieldStatus:
+		case conversation.FieldID, conversation.FieldTitle, conversation.FieldUserID, conversation.FieldSystemPrompt, conversation.FieldStatus:
 			values[i] = new(sql.NullString)
 		case conversation.FieldLastMessageAt, conversation.FieldCreatedAt, conversation.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -133,12 +133,10 @@ func (_m *Conversation) assignValues(columns []string, values []any) error {
 				_m.UserID = value.String
 			}
 		case conversation.FieldSystemPrompt:
-			if value, ok := values[i].(*[]byte); !ok {
+			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field system_prompt", values[i])
-			} else if value != nil && len(*value) > 0 {
-				if err := json.Unmarshal(*value, &_m.SystemPrompt); err != nil {
-					return fmt.Errorf("unmarshal field system_prompt: %w", err)
-				}
+			} else if value.Valid {
+				_m.SystemPrompt = value.String
 			}
 		case conversation.FieldParams:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -256,7 +254,7 @@ func (_m *Conversation) String() string {
 	builder.WriteString(_m.UserID)
 	builder.WriteString(", ")
 	builder.WriteString("system_prompt=")
-	builder.WriteString(fmt.Sprintf("%v", _m.SystemPrompt))
+	builder.WriteString(_m.SystemPrompt)
 	builder.WriteString(", ")
 	builder.WriteString("params=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Params))
