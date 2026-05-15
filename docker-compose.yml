@@ -1,15 +1,83 @@
 services:
-  base:
+  # ============================================================
+  # Development app container (used by VS Code Dev Containers)
+  # ============================================================
+  app:
     build:
       context: .
-      dockerfile: .devcontainer/docker/base/Dockerfile
-    image: gin-base:latest
-    profiles:
-      - build-base
+      dockerfile: .devcontainer/docker/app/Dockerfile
+    container_name: ai-chat-dev
+    ports:
+      - "8080:8080"
+      - "5173:5173"
+    volumes:
+      - .:/workspace:cached
+      - go-cache:/go/pkg/mod
+    environment:
+      - GOPATH=/go
+      - GIN_MODE=debug
+      - SERVER_ADDRESS=0.0.0.0:8080
+      - CLICKHOUSE_HOST=clickhouse
+      - CLICKHOUSE_PORT=9000
+      - CLICKHOUSE_USER=admin
+      - CLICKHOUSE_PASSWORD=admin123
+      - CLICKHOUSE_DATABASE=gin_logs
+      - GRPC_ADDRESS=ai-service:50051
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    tty: true
+    stdin_open: true
+    networks:
+      - app-network
 
+  # ============================================================
+  # Production Go backend
+  # ============================================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ai-chat-backend
+    ports:
+      - "8080:8080"
+    environment:
+      - GIN_MODE=release
+      - DATABASE_URL=/app/data/app.db
+      - GRPC_ADDRESS=ai-service:50051
+    volumes:
+      - app-data:/app/data
+    depends_on:
+      ai-service:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - app-network
+    profiles:
+      - production
+
+  # ============================================================
+  # Python AI gRPC service
+  # ============================================================
+  ai-service:
+    build:
+      context: ./ai_service
+      dockerfile: Dockerfile
+    container_name: ai-chat-ai-service
+    ports:
+      - "50051:50051"
+    environment:
+      - GRPC_PORT=50051
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  # ============================================================
+  # ClickHouse database (development)
+  # ============================================================
   clickhouse:
     image: clickhouse:25.8
-    container_name: gin-clickhouse
+    container_name: ai-chat-clickhouse
     hostname: clickhouse
     ports:
       - "8123:8123"
@@ -27,50 +95,30 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - app-network
 
-  app:
+  # ============================================================
+  # Base image builder
+  # ============================================================
+  base:
     build:
       context: .
-      dockerfile: .devcontainer/docker/app/Dockerfile
-    container_name: gin-dev
-    ports:
-      - "8080:8080"
-      - "5173:5173"
-    volumes:
-      - .:/workspace:cached
-      - go-cache:/go/pkg/mod
-    environment:
-      - GOPATH=/go
-      - GIN_MODE=debug
-      - SERVER_ADDRESS=0.0.0.0:8080
-      - CLICKHOUSE_HOST=clickhouse
-      - CLICKHOUSE_PORT=9000
-      - CLICKHOUSE_USER=admin
-      - CLICKHOUSE_PASSWORD=admin123
-      - CLICKHOUSE_DATABASE=gin_logs
-      - GRPC_ADDRESS=gin-ai-service:50051
-    depends_on:
-      clickhouse:
-        condition: service_healthy
-    tty: true
-    stdin_open: true
-
-  ai-service:
-    build:
-      context: ./ai_service
-      dockerfile: Dockerfile
-    container_name: gin-ai-service
-    ports:
-      - "50051:50051"
-    environment:
-      - GRPC_PORT=50051
-    volumes:
-      - ./ai_service:/app
+      dockerfile: .devcontainer/docker/base/Dockerfile
+    image: gin-base:latest
+    networks:
+      - app-network
     profiles:
-      - ai
+      - build-base
 
 volumes:
   go-cache:
     driver: local
   clickhouse_data:
     driver: local
+  app-data:
+    driver: local
+
+networks:
+  app-network:
+    driver: bridge
