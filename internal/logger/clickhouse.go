@@ -10,18 +10,18 @@ import (
 	"sync"
 	"time"
 
-	_ "github.com/ClickHouse/clickhouse-go/v2"
 	"ai-chat/config"
+	_ "github.com/ClickHouse/clickhouse-go/v2"
 )
 
 type ClickHouseClient struct {
-	db             *sql.DB
-	asyncChan      chan *HTTPLog
-	appLogChan     chan *AppLog
-	errorLogChan   chan *ErrorLog
-	wg             sync.WaitGroup
-	bufferSize     int
-	flushInterval  time.Duration
+	db            *sql.DB
+	asyncChan     chan *HTTPLog
+	appLogChan    chan *AppLog
+	errorLogChan  chan *ErrorLog
+	wg            sync.WaitGroup
+	bufferSize    int
+	flushInterval time.Duration
 }
 
 var (

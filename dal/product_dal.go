@@ -21,11 +21,11 @@ func (d *ProductDAL) CreateProduct(ctx context.Context, name, description string
 		SetName(name).
 		SetPrice(price).
 		SetStock(stock)
-	
+
 	if description != "" {
 		builder.SetDescription(description)
 	}
-	
+
 	product, err := builder.Save(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create product: %w", err)
@@ -59,7 +59,7 @@ func (d *ProductDAL) ListProducts(ctx context.Context) ([]*ent.Product, error) {
 
 func (d *ProductDAL) UpdateProduct(ctx context.Context, id string, name string, price float64, stock int) (*ent.Product, error) {
 	builder := d.client.Product.UpdateOneID(id)
-	
+
 	if name != "" {
 		builder.SetName(name)
 	}

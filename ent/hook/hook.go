@@ -3,9 +3,9 @@
 package hook
 
 import (
+	"ai-chat/ent"
 	"context"
 	"fmt"
-	"ai-chat/ent"
 )
 
 // The APIKeyFunc type is an adapter to allow the use of ordinary

@@ -8,11 +8,11 @@ import (
 
 type LogService struct {
 	chClient      *ClickHouseClient
-	asyncChan    chan *HTTPLog
-	appLogChan   chan *AppLog
-	errorChan    chan *ErrorLog
-	wg           sync.WaitGroup
-	bufferSize   int
+	asyncChan     chan *HTTPLog
+	appLogChan    chan *AppLog
+	errorChan     chan *ErrorLog
+	wg            sync.WaitGroup
+	bufferSize    int
 	flushInterval time.Duration
 }
 

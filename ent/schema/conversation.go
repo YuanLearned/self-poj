@@ -3,11 +3,11 @@ package schema
 import (
 	"time"
 
+	"ai-chat/internal/idgen"
 	"entgo.io/ent"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
-	"ai-chat/internal/idgen"
 )
 
 type Conversation struct {
@@ -31,8 +31,8 @@ func (Conversation) Fields() []ent.Field {
 			NotEmpty().
 			Comment("用户ID"),
 		field.Text("system_prompt").
-    Optional().
-    Comment("系统提示词配置"),
+			Optional().
+			Comment("系统提示词配置"),
 		field.JSON("params", map[string]interface{}{}).
 			Optional().
 			Comment("对话参数配置"),

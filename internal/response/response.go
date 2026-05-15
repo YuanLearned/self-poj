@@ -6,8 +6,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	apperrors "ai-chat/internal/errors"
 	"ai-chat/internal/code"
+	apperrors "ai-chat/internal/errors"
 	"ai-chat/internal/i18n"
 )
 

@@ -3,11 +3,11 @@
 package ent
 
 import (
+	"ai-chat/ent/conversation"
+	"ai-chat/ent/message"
 	"context"
 	"errors"
 	"fmt"
-	"ai-chat/ent/conversation"
-	"ai-chat/ent/message"
 	"time"
 
 	"entgo.io/ent/dialect/sql/sqlgraph"

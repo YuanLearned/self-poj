@@ -3,11 +3,11 @@
 package ent
 
 import (
-	"context"
-	"fmt"
 	"ai-chat/ent/conversation"
 	"ai-chat/ent/message"
 	"ai-chat/ent/predicate"
+	"context"
+	"fmt"
 	"math"
 
 	"entgo.io/ent"

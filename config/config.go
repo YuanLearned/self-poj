@@ -32,14 +32,14 @@ type DatabaseConfig struct {
 }
 
 type LogConfig struct {
-	Enabled         bool              `mapstructure:"enabled"`
-	Level           string            `mapstructure:"level"`
-	ServiceName     string            `mapstructure:"service_name"`
-	Environment     string            `mapstructure:"environment"`
-	FilteredPaths   []string          `mapstructure:"filtered_paths"`
-	FilteredPrefix  []string          `mapstructure:"filtered_prefix"`
-	AsyncBufferSize int               `mapstructure:"async_buffer_size"`
-	ClickHouse      ClickHouseConfig  `mapstructure:"clickhouse"`
+	Enabled         bool             `mapstructure:"enabled"`
+	Level           string           `mapstructure:"level"`
+	ServiceName     string           `mapstructure:"service_name"`
+	Environment     string           `mapstructure:"environment"`
+	FilteredPaths   []string         `mapstructure:"filtered_paths"`
+	FilteredPrefix  []string         `mapstructure:"filtered_prefix"`
+	AsyncBufferSize int              `mapstructure:"async_buffer_size"`
+	ClickHouse      ClickHouseConfig `mapstructure:"clickhouse"`
 }
 
 type ClickHouseConfig struct {
@@ -54,9 +54,9 @@ type ClickHouseConfig struct {
 var globalConfig *Config
 var GlobalLogConfig = &LogConfig{
 	Enabled:         true,
-	Level:         "info",
-	ServiceName:  "gin-app",
-	Environment:  "development",
+	Level:           "info",
+	ServiceName:     "gin-app",
+	Environment:     "development",
 	AsyncBufferSize: 1000,
 }
 

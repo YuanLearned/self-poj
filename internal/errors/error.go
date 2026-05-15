@@ -9,12 +9,12 @@ import (
 )
 
 type AppError struct {
-	Code       int      `json:"code"`
-	Message    string   `json:"message"`
-	HTTPStatus int      `json:"-"`
-	Stack      string   `json:"stack,omitempty"`
-	CausedBy   error    `json:"-"`
-	Fields     Fields   `json:"fields,omitempty"`
+	Code       int    `json:"code"`
+	Message    string `json:"message"`
+	HTTPStatus int    `json:"-"`
+	Stack      string `json:"stack,omitempty"`
+	CausedBy   error  `json:"-"`
+	Fields     Fields `json:"fields,omitempty"`
 }
 
 type Fields map[string]interface{}

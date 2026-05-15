@@ -9,13 +9,13 @@ import (
 )
 
 type CreateModelRequest struct {
-	Name         string  `json:"name" binding:"required"`
-	DisplayName  string  `json:"display_name" binding:"required"`
-	Provider     string  `json:"provider" binding:"required"`
-	ModelType    string  `json:"model_type" binding:"required"`
-	PriceInput   float64 `json:"price_input"`
-	PriceOutput  float64 `json:"price_output"`
-	APIKeyID     string  `json:"api_key_id"`
+	Name        string  `json:"name" binding:"required"`
+	DisplayName string  `json:"display_name" binding:"required"`
+	Provider    string  `json:"provider" binding:"required"`
+	ModelType   string  `json:"model_type" binding:"required"`
+	PriceInput  float64 `json:"price_input"`
+	PriceOutput float64 `json:"price_output"`
+	APIKeyID    string  `json:"api_key_id"`
 }
 
 type UpdateModelRequest struct {

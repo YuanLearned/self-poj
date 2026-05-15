@@ -3,10 +3,10 @@
 package ent
 
 import (
-	"encoding/json"
-	"fmt"
 	"ai-chat/ent/conversation"
 	"ai-chat/ent/message"
+	"encoding/json"
+	"fmt"
 	"strings"
 	"time"
 

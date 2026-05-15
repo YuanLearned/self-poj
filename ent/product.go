@@ -3,8 +3,8 @@
 package ent
 
 import (
-	"fmt"
 	"ai-chat/ent/product"
+	"fmt"
 	"strings"
 	"time"
 

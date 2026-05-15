@@ -3,9 +3,9 @@
 package ent
 
 import (
-	"context"
 	"ai-chat/ent/message"
 	"ai-chat/ent/predicate"
+	"context"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"

@@ -311,7 +311,7 @@ func Chat(c *gin.Context) {
 	}
 
 	response.Success(c, gin.H{
-		"user_message":     userMsg,
+		"user_message":      userMsg,
 		"assistant_message": assistantMsg,
 	})
 }

@@ -18,11 +18,11 @@ type CreateAPIKeyRequest struct {
 }
 
 type UpdateAPIKeyRequest struct {
-	Name     string                 `json:"name"`
-	APIKey   string                 `json:"api_key"`
-	BaseURL  string                 `json:"base_url"`
-	Enabled  *bool                  `json:"enabled"`
-	Config   map[string]interface{} `json:"config"`
+	Name    string                 `json:"name"`
+	APIKey  string                 `json:"api_key"`
+	BaseURL string                 `json:"base_url"`
+	Enabled *bool                  `json:"enabled"`
+	Config  map[string]interface{} `json:"config"`
 }
 
 // CreateAPIKey godoc

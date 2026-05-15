@@ -3,10 +3,10 @@ package handlers
 import (
 	"github.com/gin-gonic/gin"
 
-	apperrors "ai-chat/internal/errors"
 	"ai-chat/dal"
 	"ai-chat/internal/code"
 	"ai-chat/internal/database"
+	apperrors "ai-chat/internal/errors"
 	"ai-chat/internal/response"
 )
 

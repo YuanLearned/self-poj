@@ -3,10 +3,10 @@ package schema
 import (
 	"time"
 
+	"ai-chat/internal/idgen"
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
-	"ai-chat/internal/idgen"
 )
 
 type User struct {
