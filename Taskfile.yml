@@ -1,37 +1,238 @@
-services:
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    ports:
-      - "8080:8080"
-    environment:
-      - DATABASE_URL=/app/data/app.db
-      - GRPC_ADDRESS=ai-service:50051
-    volumes:
-      - ./backend:/app
-      - app-data:/app/data
-    depends_on:
-      - ai-service
-    networks:
-      - app-network
+version: '3'
 
-  ai-service:
-    build:
-      context: ./ai_service
-      dockerfile: Dockerfile
-    ports:
-      - "50051:50051"
-    environment:
-      - GRPC_PORT=50051
-    volumes:
-      - ./ai_service:/app
-    networks:
-      - app-network
+vars:
+  BACKEND_DIR: backend
+  AI_DIR: ai_service
+  WEB_DIR: web
 
-volumes:
-  app-data:
+tasks:
+  # ============================================================
+  # Build
+  # ============================================================
 
-networks:
-  app-network:
-    driver: bridge
+  build:
+    desc: Build Go backend
+    dir: '{{.BACKEND_DIR}}'
+    cmds:
+      - mkdir -p bin
+      - go build -o bin/server ./cmd/main.go
+
+  build-web:
+    desc: Build web frontend
+    dir: '{{.WEB_DIR}}'
+    cmds:
+      - pnpm install
+      - pnpm build
+
+  # ============================================================
+  # Run
+  # ============================================================
+
+  run:
+    desc: Start Go backend
+    dir: '{{.BACKEND_DIR}}'
+    cmds:
+      - go run ./cmd/main.go
+
+  run-ai:
+    desc: Start Python AI service
+    dir: '{{.AI_DIR}}'
+    cmds:
+      - python ai_server.py
+
+  run-web:
+    desc: Start web dev server
+    dir: '{{.WEB_DIR}}'
+    cmds:
+      - pnpm dev
+
+  # ============================================================
+  # Proto
+  # ============================================================
+
+  proto:
+    desc: Generate all gRPC/protobuf code
+    cmds:
+      - task: proto-go
+      - task: proto-python
+
+  proto-go:
+    desc: Generate Go gRPC code
+    dir: '{{.BACKEND_DIR}}'
+    cmds:
+      - mkdir -p proto/pb
+      - protoc --go_out=. --go_opt=module=gin-demo --go-grpc_out=. --go-grpc_opt=module=gin-demo -I../proto ../proto/ai.proto
+
+  proto-python:
+    desc: Generate Python gRPC code
+    dir: '{{.AI_DIR}}'
+    cmds:
+      - python -m grpc_tools.protoc -I../proto --python_out=. --grpc_python_out=. ../proto/ai.proto
+
+  # ============================================================
+  # Test & Lint
+  # ============================================================
+
+  test:
+    desc: Run Go tests
+    dir: '{{.BACKEND_DIR}}'
+    cmds:
+      - go test ./...
+
+  lint:
+    desc: Run Go linter
+    dir: '{{.BACKEND_DIR}}'
+    cmds:
+      - golangci-lint run
+
+  lint-web:
+    desc: Run web linter
+    dir: '{{.WEB_DIR}}'
+    cmds:
+      - pnpm lint
+
+  # ============================================================
+  # Code quality
+  # ============================================================
+
+  fmt:
+    desc: Format Go code
+    dir: '{{.BACKEND_DIR}}'
+    cmds:
+      - go fmt ./...
+
+  vet:
+    desc: Run Go vet
+    dir: '{{.BACKEND_DIR}}'
+    cmds:
+      - go vet ./...
+
+  generate:
+    desc: Generate Ent code
+    dir: '{{.BACKEND_DIR}}'
+    cmds:
+      - go generate ./ent
+
+  swagger:
+    desc: Generate Swagger documentation
+    dir: '{{.BACKEND_DIR}}'
+    cmds:
+      - swag init -g cmd/main.go -o docs
+
+  # ============================================================
+  # Dependencies
+  # ============================================================
+
+  tidy:
+    desc: Tidy Go dependencies and update vendor
+    dir: '{{.BACKEND_DIR}}'
+    cmds:
+      - go mod tidy
+      - go mod vendor
+
+  deps-web:
+    desc: Install web dependencies
+    dir: '{{.WEB_DIR}}'
+    cmds:
+      - pnpm install
+
+  # ============================================================
+  # Docker
+  # ============================================================
+
+  docker:up:
+    desc: Start all Docker services
+    cmds:
+      - docker-compose up -d
+
+  docker:down:
+    desc: Stop all Docker services
+    cmds:
+      - docker-compose down
+
+  docker:build:
+    desc: Build Docker images
+    cmds:
+      - docker-compose build
+
+  docker:logs:
+    desc: View Docker logs
+    cmds:
+      - docker-compose logs -f
+
+  docker:exec:
+    desc: Enter app container shell
+    cmds:
+      - docker-compose exec app bash
+
+  # ============================================================
+  # Cleanup
+  # ============================================================
+
+  clean:
+    desc: Clean all build artifacts
+    cmds:
+      - task: clean-backend
+      - task: clean-web
+
+  clean-backend:
+    desc: Clean backend build artifacts
+    cmds:
+      - rm -rf {{.BACKEND_DIR}}/bin
+      - rm -f {{.BACKEND_DIR}}/proto/pb/*.go
+      - rm -f {{.BACKEND_DIR}}/data/app.db
+
+  clean-web:
+    desc: Clean web build artifacts
+    cmds:
+      - rm -rf {{.WEB_DIR}}/dist
+      - rm -rf {{.WEB_DIR}}/node_modules/.vite
+
+  # ============================================================
+  # Full cycle
+  # ============================================================
+
+  all:
+    desc: Full build cycle (fmt, test, build)
+    cmds:
+      - task: fmt
+      - task: test
+      - task: build
+
+  check:
+    desc: Run all quality checks (fmt, vet, lint, test)
+    cmds:
+      - task: fmt
+      - task: vet
+      - task: lint
+      - task: test
+
+  setup:
+    desc: Initial project setup
+    cmds:
+      - task: deps-web
+      - task: tidy
+      - task: proto
+      - task: swagger
+
+  # ============================================================
+  # Dev (with hot reload)
+  # ============================================================
+
+  dev:
+    desc: Start backend with hot reload (requires air)
+    dir: '{{.BACKEND_DIR}}'
+    cmds:
+      - air
+
+  dev-web:
+    desc: Start web dev server with HMR
+    dir: '{{.WEB_DIR}}'
+    cmds:
+      - pnpm dev
+
+  dev-ai:
+    desc: Start Python AI service
+    dir: '{{.AI_DIR}}'
+    cmds:
+      - python ai_server.py
