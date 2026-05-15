@@ -1,13 +1,66 @@
+# ============================================================
+# AI Chat Application - Configuration
+# ============================================================
+# Copy this file to config.yaml and adjust for your environment.
+# config.yaml is git-ignored and should NOT be committed.
+
+# -----------------------------------------------------------
+# Server settings
+# -----------------------------------------------------------
 server:
+  # Listen address (use ":8080" for all interfaces, "127.0.0.1:8080" for local only)
   address: ":8080"
-  mode: "release"
+  # Gin mode: "debug" (development), "release" (production), "test"
+  mode: "debug"
+  # Timeout values in seconds
+  read_timeout: 30
+  write_timeout: 30
+  idle_timeout: 60
 
+# -----------------------------------------------------------
+# Database settings
+# -----------------------------------------------------------
 database:
+  # Database driver (sqlite3)
   driver: "sqlite3"
-  dsn: "file:ent?mode=memory&cache=shared&_fk=1"
+  # Data source name:
+  #   ":memory:?_fk=1"                    - In-memory database
+  #   "file:ent?mode=memory&cache=shared" - Shared in-memory
+  #   "file:./data/app.db?_fk=1"          - Persistent file
+  dsn: ":memory:?_fk=1"
 
+# -----------------------------------------------------------
+# gRPC AI service connection
+# -----------------------------------------------------------
 grpc:
+  # AI service gRPC address
   address: "localhost:50051"
 
+# -----------------------------------------------------------
+# Logging settings
+# -----------------------------------------------------------
 log:
+  # Enable/disable logging
+  enabled: true
+  # Log level: "debug", "info", "warn", "error"
   level: "info"
+  # Service name for log identification
+  service_name: "gin-app"
+  # Environment: "development", "staging", "production"
+  environment: "development"
+  # Async buffer size for ClickHouse writer (number of log entries)
+  async_buffer_size: 1000
+  # Paths to exclude from HTTP logging
+  filtered_paths:
+    - "/health"
+  # Path prefixes to exclude from HTTP logging
+  filtered_prefix:
+    - "/api/v1/codes"
+  # ClickHouse connection
+  clickhouse:
+    host: "localhost"
+    port: 9000
+    user: "admin"
+    password: "admin123"
+    database: "gin_logs"
+    debug: false
