@@ -47,30 +47,11 @@ services:
       - GRPC_ADDRESS=ai-service:50051
     volumes:
       - app-data:/app/data
-    depends_on:
-      ai-service:
-        condition: service_started
     restart: unless-stopped
     networks:
       - app-network
     profiles:
       - production
-
-  # ============================================================
-  # Python AI gRPC service
-  # ============================================================
-  ai-service:
-    build:
-      context: ./services/ai
-      dockerfile: deploy/docker/Dockerfile.ai
-    container_name: ai-chat-ai-service
-    ports:
-      - "50051:50051"
-    environment:
-      - GRPC_PORT=50051
-    restart: unless-stopped
-    networks:
-      - app-network
 
   # ============================================================
   # ClickHouse database (development)
