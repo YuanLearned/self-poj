@@ -24,10 +24,9 @@ database:
   # Database driver (sqlite3)
   driver: "sqlite3"
   # Data source name:
-  #   ":memory:?_fk=1"                    - In-memory database
-  #   "file:ent?mode=memory&cache=shared" - Shared in-memory
-  #   "file:./data/app.db?_fk=1"          - Persistent file
-  dsn: ":memory:?_fk=1"
+  #   "file:data/app.db?_fk=1"            - Persistent file (recommended)
+  #   ":memory:?_fk=1"                    - In-memory (data lost on restart)
+  dsn: "file:data/app.db?_fk=1"
 
 # -----------------------------------------------------------
 # gRPC AI service connection

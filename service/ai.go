@@ -63,12 +63,12 @@ func GetAIService() *AIService {
 	return globalAIService
 }
 
-func (s *AIService) Chat(ctx context.Context, model *ent.Model, apiKey *ent.APIKey, messages []Message) (*ChatResponse, error) {
+func (s *AIService) Chat(ctx context.Context, model *ent.Model, apiKey *ent.APIKey, messages []Message, params map[string]string) (*ChatResponse, error) {
 	if s.grpcClient == nil {
 		return nil, fmt.Errorf("AI service not connected")
 	}
 
-	return s.grpcClient.Chat(ctx, model.Name, model.Provider, apiKey.APIKey, apiKey.BaseURL, messages)
+	return s.grpcClient.Chat(ctx, model.Name, model.Provider, apiKey.APIKey, apiKey.BaseURL, messages, params)
 }
 
 func (s *AIService) Close() error {

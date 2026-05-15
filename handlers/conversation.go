@@ -278,7 +278,13 @@ func Chat(c *gin.Context) {
 		response.InternalServerError(c, fmt.Errorf("AI service not available"))
 		return
 	}
-	aiResp, err := aiService.Chat(c.Request.Context(), conv.Edges.Model, conv.Edges.Model.Edges.APIKey, aiMessages)
+	aiParams := make(map[string]string)
+	if conv.Params != nil {
+		for k, v := range conv.Params {
+			aiParams[k] = fmt.Sprintf("%v", v)
+		}
+	}
+	aiResp, err := aiService.Chat(c.Request.Context(), conv.Edges.Model, conv.Edges.Model.Edges.APIKey, aiMessages, aiParams)
 	if err != nil {
 		response.InternalServerError(c, err)
 		return

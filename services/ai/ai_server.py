@@ -3,6 +3,7 @@ from concurrent import futures
 import time
 import json
 import logging
+import os
 from typing import List, Dict, Any
 from openai import OpenAI
 import anthropic
@@ -147,29 +148,33 @@ class AIServiceServicer:
             params['stream'] = True
 
             if request.provider == "anthropic":
-                response = client.messages.stream(
+                with client.messages.stream(
                     model=request.model,
                     messages=messages,
                     **params
-                )
-
-                for event in response:
-                    if event.type == 'content_block_delta':
+                ) as stream:
+                    for text in stream.text_stream:
                         yield ai_pb2.ChatStreamResponse(
                             id=f"stream-{int(time.time())}",
                             object="chat.chunk",
                             created=int(time.time()),
                             model=request.model,
+                            delta=ai_pb2.Choice(
+                                index=0,
+                                message=ai_pb2.Message(
+                                    role="assistant",
+                                    content=text
+                                )
+                            ),
                             done=False
                         )
-                    elif event.type == 'message_delta':
-                        yield ai_pb2.ChatStreamResponse(
-                            id=f"stream-{int(time.time())}",
-                            object="chat.chunk",
-                            created=int(time.time()),
-                            model=request.model,
-                            done=True
-                        )
+                yield ai_pb2.ChatStreamResponse(
+                    id=f"stream-{int(time.time())}",
+                    object="chat.chunk",
+                    created=int(time.time()),
+                    model=request.model,
+                    done=True
+                )
             else:
                 response = client.chat.completions.create(
                     model=request.model,
@@ -178,11 +183,23 @@ class AIServiceServicer:
                 )
 
                 for chunk in response:
+                    delta_content = ""
+                    if chunk.choices and len(chunk.choices) > 0:
+                        choice = chunk.choices[0]
+                        if choice.delta and choice.delta.content:
+                            delta_content = choice.delta.content
                     yield ai_pb2.ChatStreamResponse(
                         id=chunk.id,
                         object=chunk.object,
                         created=chunk.created,
                         model=chunk.model,
+                        delta=ai_pb2.Choice(
+                            index=0,
+                            message=ai_pb2.Message(
+                                role="assistant",
+                                content=delta_content
+                            )
+                        ),
                         done=False
                     )
 
@@ -203,7 +220,7 @@ class AIServiceServicer:
 def serve(port=50051, max_workers=10):
     """Start the gRPC server."""
     if ai_pb2_grpc is None:
-        logger.error("Proto modules not generated. Run: python -m grpc_tools.protoc -I../proto --python_out=. --grpc_python_out=. ../proto/ai.proto")
+        logger.error("Proto modules not generated. Run: python -m grpc_tools.protoc -I../../proto --python_out=. --grpc_python_out=. ../../proto/ai.proto")
         return
 
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=max_workers))
@@ -220,4 +237,5 @@ def serve(port=50051, max_workers=10):
 
 
 if __name__ == '__main__':
-    serve()
+    port = int(os.getenv('GRPC_PORT', '50051'))
+    serve(port=port)

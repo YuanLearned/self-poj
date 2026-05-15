@@ -29,7 +29,7 @@ func NewGrpcAIClient(addr string) (*GrpcAIClient, error) {
 	}, nil
 }
 
-func (c *GrpcAIClient) Chat(ctx context.Context, model, provider, apiKey, baseURL string, messages []Message) (*ChatResponse, error) {
+func (c *GrpcAIClient) Chat(ctx context.Context, model, provider, apiKey, baseURL string, messages []Message, params map[string]string) (*ChatResponse, error) {
 	pbMessages := make([]*pb.Message, len(messages))
 	for i, msg := range messages {
 		pbMessages[i] = &pb.Message{
@@ -39,11 +39,12 @@ func (c *GrpcAIClient) Chat(ctx context.Context, model, provider, apiKey, baseUR
 	}
 
 	req := &pb.ChatRequest{
-		Model:    model,
-		Provider: provider,
-		ApiKey:   apiKey,
-		BaseUrl:  baseURL,
-		Messages: pbMessages,
+		Model:      model,
+		Provider:   provider,
+		ApiKey:     apiKey,
+		BaseUrl:    baseURL,
+		Messages:   pbMessages,
+		Parameters: params,
 	}
 
 	resp, err := c.client.Chat(ctx, req)
