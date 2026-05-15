@@ -48,6 +48,8 @@ type Model struct {
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// 更新时间
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
+	// 软删除时间
+	DeletedAt *time.Time `json:"deleted_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ModelQuery when eager-loading is set.
 	Edges          ModelEdges `json:"edges"`
@@ -101,7 +103,7 @@ func (*Model) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case model.FieldID, model.FieldName, model.FieldDisplayName, model.FieldDescription, model.FieldProvider, model.FieldModelType:
 			values[i] = new(sql.NullString)
-		case model.FieldCreatedAt, model.FieldUpdatedAt:
+		case model.FieldCreatedAt, model.FieldUpdatedAt, model.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
 		case model.ForeignKeys[0]: // api_key_models
 			values[i] = new(sql.NullString)
@@ -214,6 +216,13 @@ func (_m *Model) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
 			}
+		case model.FieldDeletedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field deleted_at", values[i])
+			} else if value.Valid {
+				_m.DeletedAt = new(time.Time)
+				*_m.DeletedAt = value.Time
+			}
 		case model.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field api_key_models", values[i])
@@ -308,6 +317,11 @@ func (_m *Model) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("updated_at=")
 	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	if v := _m.DeletedAt; v != nil {
+		builder.WriteString("deleted_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

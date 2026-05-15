@@ -228,6 +228,26 @@ func (_u *ConversationUpdate) SetUpdatedAt(v time.Time) *ConversationUpdate {
 	return _u
 }
 
+// SetDeletedAt sets the "deleted_at" field.
+func (_u *ConversationUpdate) SetDeletedAt(v time.Time) *ConversationUpdate {
+	_u.mutation.SetDeletedAt(v)
+	return _u
+}
+
+// SetNillableDeletedAt sets the "deleted_at" field if the given value is not nil.
+func (_u *ConversationUpdate) SetNillableDeletedAt(v *time.Time) *ConversationUpdate {
+	if v != nil {
+		_u.SetDeletedAt(*v)
+	}
+	return _u
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (_u *ConversationUpdate) ClearDeletedAt() *ConversationUpdate {
+	_u.mutation.ClearDeletedAt()
+	return _u
+}
+
 // SetModelID sets the "model" edge to the Model entity by ID.
 func (_u *ConversationUpdate) SetModelID(id string) *ConversationUpdate {
 	_u.mutation.SetModelID(id)
@@ -438,6 +458,12 @@ func (_u *ConversationUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(conversation.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.DeletedAt(); ok {
+		_spec.SetField(conversation.FieldDeletedAt, field.TypeTime, value)
+	}
+	if _u.mutation.DeletedAtCleared() {
+		_spec.ClearField(conversation.FieldDeletedAt, field.TypeTime)
 	}
 	if _u.mutation.ModelCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -731,6 +757,26 @@ func (_u *ConversationUpdateOne) SetUpdatedAt(v time.Time) *ConversationUpdateOn
 	return _u
 }
 
+// SetDeletedAt sets the "deleted_at" field.
+func (_u *ConversationUpdateOne) SetDeletedAt(v time.Time) *ConversationUpdateOne {
+	_u.mutation.SetDeletedAt(v)
+	return _u
+}
+
+// SetNillableDeletedAt sets the "deleted_at" field if the given value is not nil.
+func (_u *ConversationUpdateOne) SetNillableDeletedAt(v *time.Time) *ConversationUpdateOne {
+	if v != nil {
+		_u.SetDeletedAt(*v)
+	}
+	return _u
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (_u *ConversationUpdateOne) ClearDeletedAt() *ConversationUpdateOne {
+	_u.mutation.ClearDeletedAt()
+	return _u
+}
+
 // SetModelID sets the "model" edge to the Model entity by ID.
 func (_u *ConversationUpdateOne) SetModelID(id string) *ConversationUpdateOne {
 	_u.mutation.SetModelID(id)
@@ -971,6 +1017,12 @@ func (_u *ConversationUpdateOne) sqlSave(ctx context.Context) (_node *Conversati
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(conversation.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.DeletedAt(); ok {
+		_spec.SetField(conversation.FieldDeletedAt, field.TypeTime, value)
+	}
+	if _u.mutation.DeletedAtCleared() {
+		_spec.ClearField(conversation.FieldDeletedAt, field.TypeTime)
 	}
 	if _u.mutation.ModelCleared() {
 		edge := &sqlgraph.EdgeSpec{

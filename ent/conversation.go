@@ -36,7 +36,7 @@ type Conversation struct {
 	OutputTokens int `json:"output_tokens,omitempty"`
 	// 总费用
 	TotalCost float64 `json:"total_cost,omitempty"`
-	// 状态：active, archived, deleted
+	// 状态：active, archived
 	Status string `json:"status,omitempty"`
 	// 最后消息时间
 	LastMessageAt time.Time `json:"last_message_at,omitempty"`
@@ -44,6 +44,8 @@ type Conversation struct {
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// 更新时间
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
+	// 软删除时间
+	DeletedAt *time.Time `json:"deleted_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ConversationQuery when eager-loading is set.
 	Edges               ConversationEdges `json:"edges"`
@@ -95,7 +97,7 @@ func (*Conversation) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case conversation.FieldID, conversation.FieldTitle, conversation.FieldUserID, conversation.FieldSystemPrompt, conversation.FieldStatus:
 			values[i] = new(sql.NullString)
-		case conversation.FieldLastMessageAt, conversation.FieldCreatedAt, conversation.FieldUpdatedAt:
+		case conversation.FieldLastMessageAt, conversation.FieldCreatedAt, conversation.FieldUpdatedAt, conversation.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
 		case conversation.ForeignKeys[0]: // model_conversations
 			values[i] = new(sql.NullString)
@@ -194,6 +196,13 @@ func (_m *Conversation) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
 			}
+		case conversation.FieldDeletedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field deleted_at", values[i])
+			} else if value.Valid {
+				_m.DeletedAt = new(time.Time)
+				*_m.DeletedAt = value.Time
+			}
 		case conversation.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field model_conversations", values[i])
@@ -282,6 +291,11 @@ func (_m *Conversation) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("updated_at=")
 	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	if v := _m.DeletedAt; v != nil {
+		builder.WriteString("deleted_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

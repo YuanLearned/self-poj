@@ -267,6 +267,26 @@ func (_u *ModelUpdate) SetUpdatedAt(v time.Time) *ModelUpdate {
 	return _u
 }
 
+// SetDeletedAt sets the "deleted_at" field.
+func (_u *ModelUpdate) SetDeletedAt(v time.Time) *ModelUpdate {
+	_u.mutation.SetDeletedAt(v)
+	return _u
+}
+
+// SetNillableDeletedAt sets the "deleted_at" field if the given value is not nil.
+func (_u *ModelUpdate) SetNillableDeletedAt(v *time.Time) *ModelUpdate {
+	if v != nil {
+		_u.SetDeletedAt(*v)
+	}
+	return _u
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (_u *ModelUpdate) ClearDeletedAt() *ModelUpdate {
+	_u.mutation.ClearDeletedAt()
+	return _u
+}
+
 // SetAPIKeyID sets the "api_key" edge to the APIKey entity by ID.
 func (_u *ModelUpdate) SetAPIKeyID(id string) *ModelUpdate {
 	_u.mutation.SetAPIKeyID(id)
@@ -504,6 +524,12 @@ func (_u *ModelUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(model.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.DeletedAt(); ok {
+		_spec.SetField(model.FieldDeletedAt, field.TypeTime, value)
+	}
+	if _u.mutation.DeletedAtCleared() {
+		_spec.ClearField(model.FieldDeletedAt, field.TypeTime)
 	}
 	if _u.mutation.APIKeyCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -835,6 +861,26 @@ func (_u *ModelUpdateOne) SetUpdatedAt(v time.Time) *ModelUpdateOne {
 	return _u
 }
 
+// SetDeletedAt sets the "deleted_at" field.
+func (_u *ModelUpdateOne) SetDeletedAt(v time.Time) *ModelUpdateOne {
+	_u.mutation.SetDeletedAt(v)
+	return _u
+}
+
+// SetNillableDeletedAt sets the "deleted_at" field if the given value is not nil.
+func (_u *ModelUpdateOne) SetNillableDeletedAt(v *time.Time) *ModelUpdateOne {
+	if v != nil {
+		_u.SetDeletedAt(*v)
+	}
+	return _u
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (_u *ModelUpdateOne) ClearDeletedAt() *ModelUpdateOne {
+	_u.mutation.ClearDeletedAt()
+	return _u
+}
+
 // SetAPIKeyID sets the "api_key" edge to the APIKey entity by ID.
 func (_u *ModelUpdateOne) SetAPIKeyID(id string) *ModelUpdateOne {
 	_u.mutation.SetAPIKeyID(id)
@@ -1102,6 +1148,12 @@ func (_u *ModelUpdateOne) sqlSave(ctx context.Context) (_node *Model, err error)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(model.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.DeletedAt(); ok {
+		_spec.SetField(model.FieldDeletedAt, field.TypeTime, value)
+	}
+	if _u.mutation.DeletedAtCleared() {
+		_spec.ClearField(model.FieldDeletedAt, field.TypeTime)
 	}
 	if _u.mutation.APIKeyCleared() {
 		edge := &sqlgraph.EdgeSpec{

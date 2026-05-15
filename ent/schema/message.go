@@ -5,7 +5,6 @@ import (
 
 	"ai-chat/internal/idgen"
 	"entgo.io/ent"
-	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
@@ -87,7 +86,5 @@ func (Message) Edges() []ent.Edge {
 func (Message) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("id"),
-		index.Fields("conversation_id", "sequence").
-			Annotations(entsql.IndexWhere("deleted_at IS NULL")),
 	}
 }
