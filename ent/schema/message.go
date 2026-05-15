@@ -5,6 +5,7 @@ import (
 
 	"ai-chat/internal/idgen"
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
@@ -68,6 +69,10 @@ func (Message) Fields() []ent.Field {
 		field.Time("created_at").
 			Default(time.Now).
 			Comment("创建时间"),
+		field.Time("deleted_at").
+			Optional().
+			Nillable().
+			Comment("软删除时间"),
 	}
 }
 
@@ -82,5 +87,7 @@ func (Message) Edges() []ent.Edge {
 func (Message) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("id"),
+		index.Fields("conversation_id", "sequence").
+			Annotations(entsql.IndexWhere("deleted_at IS NULL")),
 	}
 }
