@@ -1,9 +1,15 @@
 import { useEffect, useState, useCallback } from 'react'
-import { Table, Button, Drawer, Form, Input, Popconfirm } from 'antd'
+import { Table, Button, Drawer, Form, Input, Select, Popconfirm, Tag, Switch } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { fetchAPIKeys, createAPIKey, updateAPIKey, deleteAPIKey } from '../../api/apikeys'
 import type { APIKey } from '../../types'
 import type { ColumnsType } from 'antd/es/table'
+
+const PROVIDERS = [
+  { label: 'DeepSeek', value: 'deepseek' },
+  { label: 'OpenAI', value: 'openai' },
+  { label: 'Anthropic', value: 'anthropic' },
+]
 
 export default function APIKeyManagement() {
   const [data, setData] = useState<APIKey[]>([])
@@ -20,6 +26,7 @@ export default function APIKeyManagement() {
   const openCreate = () => {
     setEditing(null)
     form.resetFields()
+    form.setFieldsValue({ enabled: true })
     setDrawerOpen(true)
   }
 
@@ -44,10 +51,17 @@ export default function APIKeyManagement() {
 
   const columns: ColumnsType<APIKey> = [
     { title: '名称', dataIndex: 'name', key: 'name' },
-    { title: '提供商', dataIndex: 'provider', key: 'provider' },
+    {
+      title: '提供商', dataIndex: 'provider', key: 'provider', width: 100,
+      render: (v: string) => <Tag>{v}</Tag>,
+    },
     {
       title: '密钥', dataIndex: 'api_key', key: 'api_key',
       render: (v: string) => <code>••••{v.slice(-4)}</code>,
+    },
+    {
+      title: '状态', dataIndex: 'enabled', key: 'enabled', width: 70,
+      render: (v: boolean) => <Tag color={v ? 'green' : 'red'}>{v ? '启用' : '禁用'}</Tag>,
     },
     { title: 'Base URL', dataIndex: 'base_url', key: 'base_url', ellipsis: true },
     {
@@ -72,17 +86,20 @@ export default function APIKeyManagement() {
       <Table columns={columns} dataSource={data} rowKey="id" pagination={{ pageSize: 20, showTotal: (t) => `共 ${t} 条` }} size="middle" />
       <Drawer title={editing ? '编辑密钥' : '新建密钥'} open={drawerOpen} onClose={() => setDrawerOpen(false)} width={480} destroyOnClose>
         <Form form={form} layout="vertical">
-          <Form.Item name="name" label="名称" rules={[{ required: true, message: '请输入名称' }]}>
-            <Input />
+          <Form.Item name="name" label="名称" rules={[{ required: true }]}>
+            <Input placeholder="My DeepSeek Key" />
           </Form.Item>
-          <Form.Item name="provider" label="提供商" rules={[{ required: true, message: '请输入提供商' }]}>
-            <Input />
+          <Form.Item name="provider" label="提供商" rules={[{ required: true }]}>
+            <Select options={PROVIDERS} />
           </Form.Item>
-          <Form.Item name="api_key" label="API 密钥" rules={[{ required: true, message: '请输入 API 密钥' }]}>
-            <Input.Password />
+          <Form.Item name="api_key" label="API 密钥" rules={[{ required: true }]}>
+            <Input.Password placeholder="sk-..." />
           </Form.Item>
           <Form.Item name="base_url" label="Base URL">
-            <Input placeholder="https://api.example.com" />
+            <Input placeholder="https://api.deepseek.com" />
+          </Form.Item>
+          <Form.Item name="enabled" label="启用" valuePropName="checked">
+            <Switch />
           </Form.Item>
           <Form.Item>
             <Button type="primary" onClick={handleSave} block>保存</Button>
