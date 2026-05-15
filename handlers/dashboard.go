@@ -1,9 +1,9 @@
 package handlers
 
 import (
-	"gin-demo/dal"
-	"gin-demo/internal/database"
-	"gin-demo/internal/response"
+	"ai-chat/dal"
+	"ai-chat/internal/database"
+	"ai-chat/internal/response"
 	"github.com/gin-gonic/gin"
 )
 

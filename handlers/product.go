@@ -3,11 +3,11 @@ package handlers
 import (
 	"github.com/gin-gonic/gin"
 
-	apperrors "gin-demo/internal/errors"
-	"gin-demo/dal"
-	"gin-demo/internal/code"
-	"gin-demo/internal/database"
-	"gin-demo/internal/response"
+	apperrors "ai-chat/internal/errors"
+	"ai-chat/dal"
+	"ai-chat/internal/code"
+	"ai-chat/internal/database"
+	"ai-chat/internal/response"
 )
 
 type CreateProductRequest struct {

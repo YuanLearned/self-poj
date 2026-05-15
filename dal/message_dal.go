@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"gin-demo/ent"
-	"gin-demo/ent/conversation"
-	"gin-demo/ent/message"
+	"ai-chat/ent"
+	"ai-chat/ent/conversation"
+	"ai-chat/ent/message"
 )
 
 type MessageDAL struct {

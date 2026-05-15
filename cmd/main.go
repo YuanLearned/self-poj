@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	"gin-demo/bootstrap"
-	"gin-demo/router"
+	"ai-chat/bootstrap"
+	"ai-chat/router"
 )
 
 // @title Gin Demo API

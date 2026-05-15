@@ -6,9 +6,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"gin-demo/ent/conversation"
-	"gin-demo/ent/message"
-	"gin-demo/ent/predicate"
+	"ai-chat/ent/conversation"
+	"ai-chat/ent/message"
+	"ai-chat/ent/predicate"
 	"time"
 
 	"entgo.io/ent/dialect/sql"

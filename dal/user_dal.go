@@ -3,8 +3,8 @@ package dal
 import (
 	"context"
 
-	"gin-demo/ent"
-	"gin-demo/ent/user"
+	"ai-chat/ent"
+	"ai-chat/ent/user"
 )
 
 type UserDAL struct {

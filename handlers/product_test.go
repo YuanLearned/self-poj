@@ -10,10 +10,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"gin-demo/dal"
-	"gin-demo/ent"
-	"gin-demo/internal/database"
-	"gin-demo/internal/response"
+	"ai-chat/dal"
+	"ai-chat/ent"
+	"ai-chat/internal/database"
+	"ai-chat/internal/response"
 
 	_ "github.com/mattn/go-sqlite3"
 )

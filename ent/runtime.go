@@ -3,13 +3,13 @@
 package ent
 
 import (
-	"gin-demo/ent/apikey"
-	"gin-demo/ent/conversation"
-	"gin-demo/ent/message"
-	"gin-demo/ent/model"
-	"gin-demo/ent/product"
-	"gin-demo/ent/schema"
-	"gin-demo/ent/user"
+	"ai-chat/ent/apikey"
+	"ai-chat/ent/conversation"
+	"ai-chat/ent/message"
+	"ai-chat/ent/model"
+	"ai-chat/ent/product"
+	"ai-chat/ent/schema"
+	"ai-chat/ent/user"
 	"time"
 )
 

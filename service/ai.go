@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"gin-demo/ent"
+	"ai-chat/ent"
 )
 
 type Message struct {

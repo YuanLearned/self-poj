@@ -3,9 +3,9 @@ package handlers
 import (
 	"github.com/gin-gonic/gin"
 
-	"gin-demo/dal"
-	"gin-demo/internal/database"
-	"gin-demo/internal/response"
+	"ai-chat/dal"
+	"ai-chat/internal/database"
+	"ai-chat/internal/response"
 )
 
 type CreateAPIKeyRequest struct {

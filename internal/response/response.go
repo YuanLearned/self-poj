@@ -6,9 +6,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	apperrors "gin-demo/internal/errors"
-	"gin-demo/internal/code"
-	"gin-demo/internal/i18n"
+	apperrors "ai-chat/internal/errors"
+	"ai-chat/internal/code"
+	"ai-chat/internal/i18n"
 )
 
 type Response struct {

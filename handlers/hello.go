@@ -3,7 +3,7 @@ package handlers
 import (
 	"github.com/gin-gonic/gin"
 
-	"gin-demo/internal/response"
+	"ai-chat/internal/response"
 )
 
 // HelloWorld godoc

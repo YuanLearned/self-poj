@@ -11,7 +11,7 @@ import (
 	"time"
 
 	_ "github.com/ClickHouse/clickhouse-go/v2"
-	"gin-demo/config"
+	"ai-chat/config"
 )
 
 type ClickHouseClient struct {

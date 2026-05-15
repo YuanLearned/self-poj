@@ -4,7 +4,7 @@ package ent
 
 import (
 	"fmt"
-	"gin-demo/ent/user"
+	"ai-chat/ent/user"
 	"strings"
 	"time"
 

@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"gin-demo/ent"
-	"gin-demo/ent/product"
+	"ai-chat/ent"
+	"ai-chat/ent/product"
 )
 
 type ProductDAL struct {

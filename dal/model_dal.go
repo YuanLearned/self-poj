@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"gin-demo/ent"
-	"gin-demo/ent/model"
+	"ai-chat/ent"
+	"ai-chat/ent/model"
 )
 
 type ModelDAL struct {

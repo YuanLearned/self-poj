@@ -7,8 +7,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"gin-demo/internal/code"
-	"gin-demo/internal/i18n"
+	"ai-chat/internal/code"
+	"ai-chat/internal/i18n"
 )
 
 // ExportCodes godoc

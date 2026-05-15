@@ -5,7 +5,7 @@ package hook
 import (
 	"context"
 	"fmt"
-	"gin-demo/ent"
+	"ai-chat/ent"
 )
 
 // The APIKeyFunc type is an adapter to allow the use of ordinary

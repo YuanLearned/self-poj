@@ -6,7 +6,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
-	"gin-demo/internal/idgen"
+	"ai-chat/internal/idgen"
 )
 
 type User struct {

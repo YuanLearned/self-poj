@@ -5,8 +5,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"gin-demo/internal/logger"
-	"gin-demo/internal/response"
+	"ai-chat/internal/logger"
+	"ai-chat/internal/response"
 )
 
 // GetLogs godoc

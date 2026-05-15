@@ -6,8 +6,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"gin-demo/ent/conversation"
-	"gin-demo/ent/message"
+	"ai-chat/ent/conversation"
+	"ai-chat/ent/message"
 	"time"
 
 	"entgo.io/ent/dialect/sql/sqlgraph"

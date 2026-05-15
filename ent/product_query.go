@@ -5,8 +5,8 @@ package ent
 import (
 	"context"
 	"fmt"
-	"gin-demo/ent/predicate"
-	"gin-demo/ent/product"
+	"ai-chat/ent/predicate"
+	"ai-chat/ent/product"
 	"math"
 
 	"entgo.io/ent"

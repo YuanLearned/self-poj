@@ -12,8 +12,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	"gin-demo/config"
-	"gin-demo/internal/logger"
+	"ai-chat/config"
+	"ai-chat/internal/logger"
 )
 
 type bodyLogWriter struct {

@@ -5,7 +5,7 @@ import (
 	"runtime"
 	"strings"
 
-	"gin-demo/internal/code"
+	"ai-chat/internal/code"
 )
 
 type AppError struct {

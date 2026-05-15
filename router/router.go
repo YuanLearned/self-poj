@@ -5,11 +5,11 @@ import (
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
 
-	_ "gin-demo/docs"
+	_ "ai-chat/docs"
 
-	"gin-demo/config"
-	"gin-demo/handlers"
-	"gin-demo/middleware"
+	"ai-chat/config"
+	"ai-chat/handlers"
+	"ai-chat/middleware"
 )
 
 func SetupRouter(cfg *config.Config) *gin.Engine {

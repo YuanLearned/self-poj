@@ -7,7 +7,7 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
-	"gin-demo/internal/idgen"
+	"ai-chat/internal/idgen"
 )
 
 type Message struct {

@@ -5,8 +5,8 @@ package ent
 import (
 	"encoding/json"
 	"fmt"
-	"gin-demo/ent/conversation"
-	"gin-demo/ent/model"
+	"ai-chat/ent/conversation"
+	"ai-chat/ent/model"
 	"strings"
 	"time"
 

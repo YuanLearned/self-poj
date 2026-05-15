@@ -4,8 +4,8 @@ package ent
 
 import (
 	"context"
-	"gin-demo/ent/predicate"
-	"gin-demo/ent/product"
+	"ai-chat/ent/predicate"
+	"ai-chat/ent/product"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"

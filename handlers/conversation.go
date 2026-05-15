@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"github.com/gin-gonic/gin"
 
-	"gin-demo/dal"
-	"gin-demo/internal/database"
-	"gin-demo/internal/response"
-	"gin-demo/service"
+	"ai-chat/dal"
+	"ai-chat/internal/database"
+	"ai-chat/internal/response"
+	"ai-chat/service"
 )
 
 type CreateConversationRequest struct {

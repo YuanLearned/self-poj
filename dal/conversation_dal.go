@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"gin-demo/ent"
-	"gin-demo/ent/conversation"
+	"ai-chat/ent"
+	"ai-chat/ent/conversation"
 )
 
 type ConversationDAL struct {

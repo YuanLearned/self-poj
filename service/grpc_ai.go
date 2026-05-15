@@ -7,7 +7,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
-	pb "gin-demo/proto/pb"
+	pb "ai-chat/proto/pb"
 )
 
 type GrpcAIClient struct {

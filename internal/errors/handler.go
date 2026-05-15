@@ -1,7 +1,7 @@
 package errors
 
 import (
-	"gin-demo/internal/code"
+	"ai-chat/internal/code"
 )
 
 func HandleError(err error) *AppError {

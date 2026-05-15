@@ -3,7 +3,7 @@
 package product
 
 import (
-	"gin-demo/ent/predicate"
+	"ai-chat/ent/predicate"
 	"time"
 
 	"entgo.io/ent/dialect/sql"

@@ -6,9 +6,9 @@ import (
 	"context"
 	"database/sql/driver"
 	"fmt"
-	"gin-demo/ent/apikey"
-	"gin-demo/ent/model"
-	"gin-demo/ent/predicate"
+	"ai-chat/ent/apikey"
+	"ai-chat/ent/model"
+	"ai-chat/ent/predicate"
 	"math"
 
 	"entgo.io/ent"

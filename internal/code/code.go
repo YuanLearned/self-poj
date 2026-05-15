@@ -1,7 +1,7 @@
 package code
 
 import (
-	"gin-demo/internal/i18n"
+	"ai-chat/internal/i18n"
 )
 
 type ErrorMessage struct {

@@ -5,11 +5,11 @@ package enttest
 import (
 	"context"
 
-	"gin-demo/ent"
+	"ai-chat/ent"
 	// required by schema hooks.
-	_ "gin-demo/ent/runtime"
+	_ "ai-chat/ent/runtime"
 
-	"gin-demo/ent/migrate"
+	"ai-chat/ent/migrate"
 
 	"entgo.io/ent/dialect/sql/schema"
 )

@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"gin-demo/ent"
-	"gin-demo/ent/apikey"
+	"ai-chat/ent"
+	"ai-chat/ent/apikey"
 )
 
 type APIKeyDAL struct {

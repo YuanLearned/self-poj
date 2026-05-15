@@ -5,9 +5,9 @@ package ent
 import (
 	"context"
 	"fmt"
-	"gin-demo/ent/conversation"
-	"gin-demo/ent/message"
-	"gin-demo/ent/predicate"
+	"ai-chat/ent/conversation"
+	"ai-chat/ent/message"
+	"ai-chat/ent/predicate"
 	"math"
 
 	"entgo.io/ent"

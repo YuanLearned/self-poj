@@ -3,11 +3,11 @@ package bootstrap
 import (
 	"log"
 
-	"gin-demo/config"
-	"gin-demo/internal/database"
-	"gin-demo/internal/i18n"
-	"gin-demo/internal/logger"
-	"gin-demo/service"
+	"ai-chat/config"
+	"ai-chat/internal/database"
+	"ai-chat/internal/i18n"
+	"ai-chat/internal/logger"
+	"ai-chat/service"
 )
 
 type Config = config.Config

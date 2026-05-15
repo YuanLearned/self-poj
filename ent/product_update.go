@@ -6,8 +6,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"gin-demo/ent/predicate"
-	"gin-demo/ent/product"
+	"ai-chat/ent/predicate"
+	"ai-chat/ent/product"
 	"time"
 
 	"entgo.io/ent/dialect/sql"

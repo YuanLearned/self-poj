@@ -6,8 +6,8 @@ import (
 	"log"
 	"strings"
 
-	"gin-demo/config"
-	"gin-demo/ent"
+	"ai-chat/config"
+	"ai-chat/ent"
 	_ "github.com/mattn/go-sqlite3"
 )
 

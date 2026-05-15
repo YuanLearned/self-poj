@@ -1,5 +1,5 @@
 import client from './client'
-import type { ApiResponse, LogEntry } from '../types'
+import type { ApiResponse, LogEntry, PaginatedData } from '../types'
 
 export interface LogQuery {
   start_time?: string
@@ -8,9 +8,11 @@ export interface LogQuery {
   method?: string
   path?: string
   status_code?: number
+  limit?: number
+  offset?: number
 }
 
-export async function fetchLogs(params?: LogQuery): Promise<ApiResponse<LogEntry[]>> {
+export async function fetchLogs(params?: LogQuery): Promise<ApiResponse<PaginatedData<LogEntry>>> {
   const res = await client.get('/logs', { params })
   return res.data
 }

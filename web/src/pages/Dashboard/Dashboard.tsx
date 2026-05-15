@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { MessageSquare, Cpu, Key, Users } from 'lucide-react'
-import StatCard from '../../components/StatCard/StatCard'
+import { Card } from '../../components/ui/card'
 import { fetchHealth } from '../../api/health'
 import { fetchDashboardStats } from '../../api/dashboard'
 import type { HealthStatus, DashboardStats } from '../../types'

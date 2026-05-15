@@ -5,7 +5,7 @@ package ent
 import (
 	"encoding/json"
 	"fmt"
-	"gin-demo/ent/apikey"
+	"ai-chat/ent/apikey"
 	"strings"
 	"time"
 
