@@ -86,7 +86,7 @@ export default function ModelManagement() {
         <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>新建模型</Button>
       </div>
       <Table columns={columns} dataSource={data} rowKey="id" pagination={{ pageSize: 20, showTotal: (t) => `共 ${t} 条` }} size="middle" />
-      <Drawer title={editing ? '编辑模型' : '新建模型'} open={drawerOpen} onClose={() => setDrawerOpen(false)} width={480} destroyOnClose>
+      <Drawer title={editing ? '编辑模型' : '新建模型'} open={drawerOpen} onClose={() => setDrawerOpen(false)} size="large" destroyOnHidden>
         <Form form={form} layout="vertical">
           <Form.Item name="name" label="模型 ID" rules={[{ required: true, message: '如 deepseek-chat' }]}
             tooltip="API 调用时使用的模型标识符，如 deepseek-chat, deepseek-reasoner">

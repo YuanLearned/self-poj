@@ -57,7 +57,7 @@ export default function APIKeyManagement() {
     },
     {
       title: '密钥', dataIndex: 'api_key', key: 'api_key',
-      render: (v: string) => <code>••••{v.slice(-4)}</code>,
+      render: (v: string) => <code>{v ? `••••${v.slice(-4)}` : '****'}</code>,
     },
     {
       title: '状态', dataIndex: 'enabled', key: 'enabled', width: 70,
@@ -84,7 +84,7 @@ export default function APIKeyManagement() {
         <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>新建密钥</Button>
       </div>
       <Table columns={columns} dataSource={data} rowKey="id" pagination={{ pageSize: 20, showTotal: (t) => `共 ${t} 条` }} size="middle" />
-      <Drawer title={editing ? '编辑密钥' : '新建密钥'} open={drawerOpen} onClose={() => setDrawerOpen(false)} width={480} destroyOnClose>
+      <Drawer title={editing ? '编辑密钥' : '新建密钥'} open={drawerOpen} onClose={() => setDrawerOpen(false)} size="large" destroyOnHidden>
         <Form form={form} layout="vertical">
           <Form.Item name="name" label="名称" rules={[{ required: true }]}>
             <Input placeholder="My DeepSeek Key" />

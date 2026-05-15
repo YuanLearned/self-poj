@@ -85,7 +85,7 @@ export default function UserManagement() {
         <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>新建用户</Button>
       </div>
       <Table virtual columns={columns} dataSource={data} rowKey="id" scroll={{ y: 'calc(100vh - 280px)' }} pagination={{ current: page, pageSize, total, showSizeChanger: true, pageSizeOptions: [20, 50, 100, 200], showTotal: (t) => `共 ${t} 条`, onChange: (p) => load(p), onShowSizeChange: handleSizeChange, showLessItems: true }} size="middle" />
-      <Modal title={editing ? '编辑用户' : '新建用户'} open={modalOpen} onCancel={() => setModalOpen(false)} onOk={handleSave} destroyOnClose>
+      <Modal title={editing ? '编辑用户' : '新建用户'} open={modalOpen} onCancel={() => setModalOpen(false)} onOk={handleSave} destroyOnHidden>
         <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
           <Form.Item name="name" label="名称" rules={[{ required: true, message: '请输入名称' }]}>
             <Input />

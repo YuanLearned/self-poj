@@ -74,7 +74,7 @@ export default function ConversationList() {
       </div>
       <Table columns={columns} dataSource={data} rowKey="id" pagination={{ pageSize: 20, showTotal: (t) => `共 ${t} 条` }} size="middle" />
 
-      <Modal title="新建对话" open={modalOpen} onOk={handleCreate} onCancel={() => setModalOpen(false)} destroyOnClose>
+      <Modal title="新建对话" open={modalOpen} onOk={handleCreate} onCancel={() => setModalOpen(false)} destroyOnHidden>
         <Form form={form} layout="vertical">
           <Form.Item name="title" label="对话标题" rules={[{ required: true }]}>
             <Input placeholder="输入对话标题" />

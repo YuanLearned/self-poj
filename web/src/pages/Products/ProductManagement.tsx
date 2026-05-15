@@ -66,7 +66,7 @@ export default function ProductManagement() {
         <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>新建产品</Button>
       </div>
       <Table columns={columns} dataSource={data} rowKey="id" pagination={{ pageSize: 20, showTotal: (t) => `共 ${t} 条` }} size="middle" />
-      <Drawer title={editing ? '编辑产品' : '新建产品'} open={drawerOpen} onClose={() => setDrawerOpen(false)} width={480} destroyOnClose>
+      <Drawer title={editing ? '编辑产品' : '新建产品'} open={drawerOpen} onClose={() => setDrawerOpen(false)} size="large" destroyOnHidden>
         <Form form={form} layout="vertical">
           <Form.Item name="name" label="名称" rules={[{ required: true, message: '请输入名称' }]}>
             <Input />
