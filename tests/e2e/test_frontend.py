@@ -1,28 +1,15 @@
-"""Frontend E2E tests using Playwright."""
+"""Frontend E2E tests using Playwright.
+
+Requires: Backend on :18080 and Frontend on :5173
+"""
 
 import pytest
-import os
 
-FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
+FRONTEND_URL = "http://localhost:5173"
 
 
 @pytest.mark.e2e
 class TestFrontendPages:
-
-    @pytest.fixture(scope="class")
-    def browser(self):
-        from playwright.sync_api import sync_playwright
-        with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
-            yield browser
-            browser.close()
-
-    @pytest.fixture(autouse=True)
-    def page(self, browser):
-        context = browser.new_context()
-        page = context.new_page()
-        yield page
-        context.close()
 
     def test_homepage_loads(self, page):
         page.goto(FRONTEND_URL)
@@ -137,21 +124,6 @@ class TestFrontendPages:
 
 @pytest.mark.e2e
 class TestAPIIntegration:
-
-    @pytest.fixture(scope="class")
-    def browser(self):
-        from playwright.sync_api import sync_playwright
-        with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
-            yield browser
-            browser.close()
-
-    @pytest.fixture(autouse=True)
-    def page(self, browser):
-        context = browser.new_context()
-        page = context.new_page()
-        yield page
-        context.close()
 
     def test_api_proxy_works(self, page):
         """Verify Vite proxy forwards API requests to backend."""
