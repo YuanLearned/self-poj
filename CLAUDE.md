@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 # Backend (from root)
 go build -mod=vendor -o bin/server ./cmd/main.go  # Build
-go run ./cmd/main.go                     # Run
+go run ./cmd/main.go                     # Run (port 18080)
 go test -mod=vendor ./...                # All tests
 go test -mod=vendor -run TestName ./...  # Single test
 go fmt ./...                             # Format
@@ -23,14 +23,19 @@ pnpm lint                                # ESLint
 
 # AI Service (cd services/ai)
 pip install -r requirements.txt
-python ai_server.py                      # Start gRPC server (port 50051)
+python3 ai_server.py                     # Start gRPC server (port 50051)
 
-# Docker
-docker-compose -f deploy/docker-compose.yml up -d         # Dev environment
-docker-compose -f deploy/docker-compose.yml --profile production up -d  # Production
+# ClickHouse (Docker)
+docker compose -f deploy/docker-compose.yml up -d clickhouse
 
 # Proto (from root)
 make proto                               # Generate all gRPC code
+
+# Tests (cd tests)
+python3 -m pytest                        # All tests (57)
+python3 -m pytest api                    # REST API tests only (35)
+python3 -m pytest e2e                    # Frontend E2E tests only (12)
+python3 -m pytest grpc                   # gRPC service tests only (10)
 ```
 
 ## Architecture
@@ -39,65 +44,81 @@ Three-tier microservices application for AI chat:
 
 ```
 React/Vite/TypeScript (web/)  --REST-->  Go/Gin/Ent (root)  --gRPC-->  Python (services/ai/)
+                                              │
+                                              │ SQL (async)
+                                              ▼
+                                    ClickHouse (Docker, :9000)
 ```
 
-**Go backend** (root level, module `ai-chat`): Gin HTTP server on :8080. Uses Ent ORM with SQLite3 for persistence. Communicates with the Python AI service via gRPC for chat completions. ClickHouse is used asynchronously for structured HTTP/error/application logging.
+**Go backend** (root level, module `ai-chat`): Gin HTTP server on :18080. Uses Ent ORM with SQLite3 (`data/app.db`). Communicates with Python AI service via gRPC on :50051. HTTP logs written async to ClickHouse in Docker.
 
-**Python AI service** (`services/ai/`): gRPC server on :50051. Provides a unified interface (`AIService.Chat` and `AIService.ChatStream`) over OpenAI, Anthropic, and DeepSeek providers. Receives API keys per-request from the backend (keys are stored in the `apikeys` table).
+**Python AI service** (`services/ai/`): gRPC server on :50051 (native, not Docker). Provides unified interface (`AIService.Chat` / `ChatStream`) over OpenAI, Anthropic, DeepSeek. API keys stored in DB, passed per-request.
 
-**React frontend** (`web/`): SPA with Ant Design 6 + Tailwind CSS 4. Uses React Router 7 with a sidebar layout. API calls go through Axios with `/api/v1` base URL proxied to the Go backend. Dark theme by default.
+**React frontend** (`web/`): SPA with Ant Design 6 + Tailwind CSS 4, React Router 7. Vite proxy forwards `/api/v1` and `/health` to backend :18080. Dark theme.
+
+**ClickHouse** (Docker): Columnar DB for structured logging. Tables: `http_logs`, `app_logs`, `error_logs`. Init SQL at `deploy/docker/clickhouse-init.sql`. 30-day TTL (90-day for errors).
+
+## Deployment
+
+| Service | Method | Port |
+|---------|--------|------|
+| ClickHouse | Docker | 9000, 8123 |
+| AI Service | Native Python | 50051 |
+| Backend | Native Go | 18080 |
+| Frontend | Native Vite | 5173 |
 
 ## Key Patterns
 
 ### Error handling: code → errors → handlers chain
 
-Errors flow through a layered system:
+1. **`internal/code/`** — Define error codes via `RegisterCode(code, zhMsg, enMsg, httpStatus)`. Ranges: 1xxx=User, 2xxx=Product, 5xxx=System.
+2. **`internal/errors/error.go`** — `AppError` struct: Code, Message, HTTPStatus, Stack, CausedBy, Fields. Builder: `FromCode(code).WithField(k,v).WithStack()`.
+3. **`internal/errors/handler.go`** — Pre-built `throw.*` functions. Example: `throw.UserNotFoundError(c, fields...)`.
+4. **`handlers/`** — Call DAL, check errors, delegate to `throw.*`. Never construct response JSON directly.
 
-1. **`internal/code/`** — Define error codes with `RegisterCode(code, zhMsg, enMsg, httpStatus)`. Codes are grouped by range (1xxx=User, 2xxx=Product, 5xxx=System).
-2. **`internal/errors/error.go`** — `AppError` struct with Code, Message, HTTPStatus, Stack, CausedBy, Fields. Builder pattern: `FromCode(code).WithField(k,v).WithStack()`.
-3. **`internal/errors/handler.go`** — Pre-built `throw.*` functions that create the AppError, log it, and write JSON response via gin.Context. Examples: `throw.UserNotFoundError(c, fields...)`, `throw.WrapUserQueryError(c, err)`.
-4. **`handlers/`** — Handlers call DAL, check errors, and delegate to `throw.*` functions. They do NOT construct response JSON directly — that's done by `internal/response/`.
+**Key rule**: Errors wrapped at handler level, not DAL. DAL returns raw `ent.NotFound` etc.
 
-**Key rule**: Errors are wrapped at the handler level, not in the DAL. The DAL returns raw `ent.NotFound` etc.; handlers classify and wrap them.
+### Soft delete
+
+All 6 Ent models use GORM-style soft delete via `deleted_at` field:
+- `field.Time("deleted_at").Optional().Nillable()` — NULL = active
+- Queries: `Where(x.DeletedAtIsNil())`
+- Delete: `UpdateOneID(id).SetDeletedAt(time.Now()).Exec(ctx)`
+- Unique fields (email, name) use partial index `WHERE deleted_at IS NULL`
 
 ### Response format
 
-All API responses use the same JSON envelope defined in `internal/response/response.go`:
-
 ```json
 {"code": 200, "message": "success", "data": {...}}
-{"code": 1001, "message": "用户不存在", "error": "...", "fields": {"user_id": "x"}, "stack": "..."}
+{"code": 1001, "message": "用户不存在", "error": "...", "fields": {...}, "stack": "..."}
 ```
 
-Handler functions use `response.Created(c, data, msg)`, `response.Success(c, data)`, or delegate to `throw.*` for errors.
-
 ### DAL pattern
-
-Data access layer (`dal/`) wraps Ent client calls. Each DAL file returns a struct with method chaining:
 
 ```go
 user, err := dal.User().Get(ctx, id)
 users, total, err := dal.User().List(ctx, page, pageSize)
 ```
 
-DAL methods return raw Ent errors. Classification (`IsNotFound`, `IsDuplicateKey`) happens in `internal/errors/classifier.go`.
+DAL returns raw Ent errors. Classification (`IsNotFound` etc.) in `internal/errors/classifier.go`.
 
-### Bootstrap initialization
+### Vendor mode
 
-`bootstrap/bootstrap.go` orchestrates startup: LoadConfig → InitI18n → InitDatabase → InitLogger → InitAIService. Each step appends cleanup functions. The bootstrap struct is passed to `router.SetupRouter(app.GetConfig())` which wires all routes.
+Always build/test with `-mod=vendor`. After `go mod tidy`, run `go mod vendor` and commit separately.
 
-### Logging
+## Test Structure
 
-HTTP requests are logged by `middleware/logger.go` (Gin middleware). Logs are written to stdout as JSON AND asynchronously buffered and written to ClickHouse via `internal/logger/service.go`. Paths matching `filtered_paths` or `filtered_prefix` (config.yaml) are excluded. ClickHouse tables (`http_logs`, `app_logs`, `error_logs`) are created by `.devcontainer/docker/clickhouse/init.sql` with 30-day TTL (90-day for errors).
-
-### ID generation
-
-`internal/idgen/` provides UUID v7 (default, via `idgen.NewUUID()`) and Snowflake (requires `idgen.InitSnowflake(nodeID)` first). UUID v7 is time-sortable.
-
-### API versioning
-
-All REST endpoints under `/api/v1/`. Swagger UI at `/swagger/index.html` (generated from handler godoc comments via `swag init`).
-
-## Vendor mode
-
-Dependencies are vendored under `vendor/`. Always build/test with `-mod=vendor`. After `go mod tidy`, run `go mod vendor` and commit vendor changes separately from feature changes.
+```
+tests/
+├── api/            # Backend REST API (pytest + requests) — 35 tests
+│   ├── conftest.py # APIClient with auto-cleanup
+│   ├── test_users.py / test_products.py / test_apikeys.py
+│   ├── test_models.py / test_conversations.py
+├── e2e/            # Frontend E2E (Playwright) — 12 tests
+│   ├── conftest.py # browser + page fixtures
+│   └── test_frontend.py
+├── grpc/           # gRPC AI service direct — 10 tests
+│   ├── conftest.py # grpc_stub + pb_modules
+│   └── test_ai_service.py
+└── conftest.py     # shared: backend_url, frontend_url, grpc_addr
+```

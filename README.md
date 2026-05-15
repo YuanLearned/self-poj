@@ -36,6 +36,8 @@ A full-stack microservices-based AI chat application with Go backend, Python AI 
 | **Frontend** | React 19 + TypeScript 6 + Vite 8 |
 | **UI** | Ant Design 6 + Tailwind CSS 4 |
 | **API Docs** | Swagger / OpenAPI |
+| **Logging** | ClickHouse (Docker) |
+| **Testing** | pytest + requests + Playwright |
 | **Dev Tools** | Docker, VS Code Dev Containers, Taskfile |
 
 ## Directory Structure
@@ -130,11 +132,18 @@ pnpm install
 pnpm dev
 ```
 
-**4. Using Docker (recommended)**
+**4. Start ClickHouse (Docker)**
 
 ```bash
-docker-compose -f deploy/docker-compose.yml up -d
+docker compose -f deploy/docker-compose.yml up -d clickhouse
 ```
+
+### Access
+
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:18080
+- Swagger UI: http://localhost:18080/swagger/index.html
+- ClickHouse HTTP: http://localhost:8123
 
 ## API Endpoints
 
@@ -324,26 +333,54 @@ protoc --go_out=. --go_opt=module=ai-chat \
        -I../proto ../proto/ai.proto
 ```
 
-## Docker
+## Deployment Architecture
+
+| Service | Method | Port |
+|---------|--------|------|
+| ClickHouse | Docker | 9000 (TCP), 8123 (HTTP) |
+| Python AI | Native | 50051 (gRPC) |
+| Go Backend | Native | 18080 (HTTP) |
+| React Frontend | Native Vite | 5173 |
 
 ```bash
-# Start all services
-docker-compose -f deploy/docker-compose.yml up -d
+# Start ClickHouse
+docker compose -f deploy/docker-compose.yml up -d clickhouse
+
+# Start AI Service
+cd services/ai && python3 ai_server.py
+
+# Start Backend
+go run ./cmd/main.go
+
+# Start Frontend
+cd web && pnpm dev
+```
+
+## Testing
+
+```bash
+cd tests
+python3 -m pytest          # All 57 tests
+python3 -m pytest api      # REST API (35)
+python3 -m pytest e2e      # Frontend E2E (12)
+python3 -m pytest grpc     # gRPC service (10)
+```
 
 # View logs
-docker-compose -f deploy/docker-compose.yml logs -f
+docker compose -f deploy/docker-compose.yml logs -f clickhouse
 
-# Stop services
-docker-compose -f deploy/docker-compose.yml down
+# Stop
+docker compose -f deploy/docker-compose.yml down
 ```
 
 ### Services
 
 | Service | Port | Description |
 |---------|------|-------------|
-| backend | 8080 | Go Gin REST API |
-| ai-service | 50051 | Python AI gRPC |
-| clickhouse | 8123, 9000 | ClickHouse DB |
+| clickhouse | 9000, 8123 | ClickHouse DB (Docker) |
+| ai-server | 50051 | Python AI gRPC (native) |
+| backend | 18080 | Go Gin REST API (native) |
+| frontend | 5173 | Vite dev server (native) |
 
 ## Documentation
 

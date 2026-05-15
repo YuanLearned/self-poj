@@ -30,7 +30,7 @@
 ┌──────────────────┐     HTTP/REST      ┌──────────────────┐
 │  React/TypeScript │ ────────────────> │   Go Gin Backend │
 │   Web Frontend    │                   │   (REST API)     │
-│   (Vite + Antd)   │                   │   Port: 8080     │
+│   (Vite + Antd)   │                   │   Port: 18080     │
 └──────────────────┘                    └────────┬─────────┘
                                                  │ gRPC
                                                  ▼
@@ -509,7 +509,7 @@ log:
 // @license.name Apache 2.0
 // @license.url http://www.apache.org/licenses/LICENSE-2.0.html
 
-// @host localhost:8080
+// @host localhost:18080
 // @BasePath /
 // @schemes http
 func main() {
@@ -544,7 +544,7 @@ func CreateUser(c *gin.Context) {
 swag init -g cmd/main.go -o docs
 ```
 
-访问地址：`http://localhost:8080/swagger/index.html`
+访问地址：`http://localhost:18080/swagger/index.html`
 
 ## 9. 配置管理规范
 
@@ -589,7 +589,7 @@ log:
 
 | 变量 | 说明 | 默认值 |
 |------|------|--------|
-| `SERVER_ADDRESS` | 服务监听地址 | `:8080` |
+| `SERVER_ADDRESS` | 服务监听地址 | `:18080` |
 | `GIN_MODE` | Gin 运行模式 | `debug` |
 | `DATABASE_URL` | SQLite 数据库路径 | `./data/app.db` |
 | `GRPC_ADDRESS` | AI 服务 gRPC 地址 | `localhost:50051` |
