@@ -2,6 +2,7 @@ package dal
 
 import (
 	"context"
+	"time"
 
 	"ai-chat/ent"
 	"ai-chat/ent/user"
@@ -33,7 +34,9 @@ func (d *UserDAL) CreateUser(ctx context.Context, name, email, password string, 
 }
 
 func (d *UserDAL) GetUserByID(ctx context.Context, id string) (*ent.User, error) {
-	user, err := d.client.User.Get(ctx, id)
+	user, err := d.client.User.Query().
+		Where(user.IDEQ(id), user.DeletedAtIsNil()).
+		Only(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -41,7 +44,9 @@ func (d *UserDAL) GetUserByID(ctx context.Context, id string) (*ent.User, error)
 }
 
 func (d *UserDAL) GetUserByEmail(ctx context.Context, email string) (*ent.User, error) {
-	user, err := d.client.User.Query().Where(user.Email(email)).Only(ctx)
+	user, err := d.client.User.Query().
+		Where(user.Email(email), user.DeletedAtIsNil()).
+		Only(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -49,7 +54,9 @@ func (d *UserDAL) GetUserByEmail(ctx context.Context, email string) (*ent.User, 
 }
 
 func (d *UserDAL) ListUsers(ctx context.Context) ([]*ent.User, error) {
-	users, err := d.client.User.Query().All(ctx)
+	users, err := d.client.User.Query().
+		Where(user.DeletedAtIsNil()).
+		All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -74,14 +81,15 @@ func (d *UserDAL) UpdateUser(ctx context.Context, id string, name string, age in
 }
 
 func (d *UserDAL) DeleteUser(ctx context.Context, id string) error {
-	if err := d.client.User.DeleteOneID(id).Exec(ctx); err != nil {
-		return err
-	}
-	return nil
+	return d.client.User.UpdateOneID(id).
+		SetDeletedAt(time.Now()).
+		Exec(ctx)
 }
 
 func (d *UserDAL) CountUsers(ctx context.Context) (int, error) {
-	count, err := d.client.User.Query().Count(ctx)
+	count, err := d.client.User.Query().
+		Where(user.DeletedAtIsNil()).
+		Count(ctx)
 	if err != nil {
 		return 0, err
 	}
@@ -89,7 +97,9 @@ func (d *UserDAL) CountUsers(ctx context.Context) (int, error) {
 }
 
 func (d *UserDAL) SearchUsers(ctx context.Context, name string) ([]*ent.User, error) {
-	users, err := d.client.User.Query().Where(user.NameContains(name)).All(ctx)
+	users, err := d.client.User.Query().
+		Where(user.NameContains(name), user.DeletedAtIsNil()).
+		All(ctx)
 	if err != nil {
 		return nil, err
 	}

@@ -3,6 +3,7 @@ package dal
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"ai-chat/ent"
 	"ai-chat/ent/conversation"
@@ -45,7 +46,7 @@ func (d *ConversationDAL) GetConversationByID(ctx context.Context, id string) (*
 		WithModel(func(q *ent.ModelQuery) {
 			q.WithAPIKey()
 		}).
-		Where(conversation.IDEQ(id)).
+		Where(conversation.IDEQ(id), conversation.DeletedAtIsNil()).
 		Only(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get conversation: %w", err)
@@ -56,7 +57,7 @@ func (d *ConversationDAL) GetConversationByID(ctx context.Context, id string) (*
 func (d *ConversationDAL) ListConversationsByUserID(ctx context.Context, userID string) ([]*ent.Conversation, error) {
 	convs, err := d.client.Conversation.Query().
 		WithModel().
-		Where(conversation.UserID(userID)).
+		Where(conversation.UserID(userID), conversation.DeletedAtIsNil()).
 		Order(ent.Desc(conversation.FieldUpdatedAt)).
 		All(ctx)
 	if err != nil {
@@ -86,12 +87,15 @@ func (d *ConversationDAL) UpdateConversation(ctx context.Context, id, title, sys
 }
 
 func (d *ConversationDAL) CountConversations(ctx context.Context) (int, error) {
-	return d.client.Conversation.Query().Count(ctx)
+	return d.client.Conversation.Query().
+		Where(conversation.DeletedAtIsNil()).
+		Count(ctx)
 }
 
 func (d *ConversationDAL) GetRecentConversations(ctx context.Context, limit int) ([]*ent.Conversation, error) {
 	convs, err := d.client.Conversation.Query().
 		WithModel().
+		Where(conversation.DeletedAtIsNil()).
 		Order(ent.Desc(conversation.FieldUpdatedAt)).
 		Limit(limit).
 		All(ctx)
@@ -115,8 +119,7 @@ func (d *ConversationDAL) UpdateConversationStats(ctx context.Context, id string
 }
 
 func (d *ConversationDAL) DeleteConversation(ctx context.Context, id string) error {
-	if err := d.client.Conversation.DeleteOneID(id).Exec(ctx); err != nil {
-		return fmt.Errorf("failed to delete conversation: %w", err)
-	}
-	return nil
+	return d.client.Conversation.UpdateOneID(id).
+		SetDeletedAt(time.Now()).
+		Exec(ctx)
 }

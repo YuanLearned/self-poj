@@ -3,6 +3,7 @@ package dal
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"ai-chat/ent"
 	"ai-chat/ent/product"
@@ -34,7 +35,9 @@ func (d *ProductDAL) CreateProduct(ctx context.Context, name, description string
 }
 
 func (d *ProductDAL) GetProductByID(ctx context.Context, id string) (*ent.Product, error) {
-	product, err := d.client.Product.Get(ctx, id)
+	product, err := d.client.Product.Query().
+		Where(product.IDEQ(id), product.DeletedAtIsNil()).
+		Only(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get product: %w", err)
 	}
@@ -42,7 +45,9 @@ func (d *ProductDAL) GetProductByID(ctx context.Context, id string) (*ent.Produc
 }
 
 func (d *ProductDAL) GetProductByName(ctx context.Context, name string) (*ent.Product, error) {
-	product, err := d.client.Product.Query().Where(product.Name(name)).Only(ctx)
+	product, err := d.client.Product.Query().
+		Where(product.Name(name), product.DeletedAtIsNil()).
+		Only(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get product by name: %w", err)
 	}
@@ -50,7 +55,9 @@ func (d *ProductDAL) GetProductByName(ctx context.Context, name string) (*ent.Pr
 }
 
 func (d *ProductDAL) ListProducts(ctx context.Context) ([]*ent.Product, error) {
-	products, err := d.client.Product.Query().All(ctx)
+	products, err := d.client.Product.Query().
+		Where(product.DeletedAtIsNil()).
+		All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to list products: %w", err)
 	}
@@ -78,14 +85,15 @@ func (d *ProductDAL) UpdateProduct(ctx context.Context, id string, name string, 
 }
 
 func (d *ProductDAL) DeleteProduct(ctx context.Context, id string) error {
-	if err := d.client.Product.DeleteOneID(id).Exec(ctx); err != nil {
-		return fmt.Errorf("failed to delete product: %w", err)
-	}
-	return nil
+	return d.client.Product.UpdateOneID(id).
+		SetDeletedAt(time.Now()).
+		Exec(ctx)
 }
 
 func (d *ProductDAL) CountProducts(ctx context.Context) (int, error) {
-	count, err := d.client.Product.Query().Count(ctx)
+	count, err := d.client.Product.Query().
+		Where(product.DeletedAtIsNil()).
+		Count(ctx)
 	if err != nil {
 		return 0, fmt.Errorf("failed to count products: %w", err)
 	}
@@ -93,7 +101,9 @@ func (d *ProductDAL) CountProducts(ctx context.Context) (int, error) {
 }
 
 func (d *ProductDAL) SearchProducts(ctx context.Context, name string) ([]*ent.Product, error) {
-	products, err := d.client.Product.Query().Where(product.NameContains(name)).All(ctx)
+	products, err := d.client.Product.Query().
+		Where(product.NameContains(name), product.DeletedAtIsNil()).
+		All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to search products: %w", err)
 	}

@@ -3,6 +3,7 @@ package dal
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"ai-chat/ent"
 	"ai-chat/ent/conversation"
@@ -41,7 +42,10 @@ func (d *MessageDAL) CreateMessage(ctx context.Context, role, content, contentTy
 
 func (d *MessageDAL) GetMessagesByConversationID(ctx context.Context, conversationID string) ([]*ent.Message, error) {
 	msgs, err := d.client.Message.Query().
-		Where(message.HasConversationWith(conversation.IDEQ(conversationID))).
+		Where(
+			message.HasConversationWith(conversation.IDEQ(conversationID)),
+			message.DeletedAtIsNil(),
+		).
 		Order(ent.Asc(message.FieldSequence)).
 		All(ctx)
 	if err != nil {
@@ -52,7 +56,10 @@ func (d *MessageDAL) GetMessagesByConversationID(ctx context.Context, conversati
 
 func (d *MessageDAL) GetNextSequence(ctx context.Context, conversationID string) (int, error) {
 	count, err := d.client.Message.Query().
-		Where(message.HasConversationWith(conversation.IDEQ(conversationID))).
+		Where(
+			message.HasConversationWith(conversation.IDEQ(conversationID)),
+			message.DeletedAtIsNil(),
+		).
 		Count(ctx)
 	if err != nil {
 		return 0, fmt.Errorf("failed to get next sequence: %w", err)
@@ -61,8 +68,7 @@ func (d *MessageDAL) GetNextSequence(ctx context.Context, conversationID string)
 }
 
 func (d *MessageDAL) DeleteMessage(ctx context.Context, id string) error {
-	if err := d.client.Message.DeleteOneID(id).Exec(ctx); err != nil {
-		return fmt.Errorf("failed to delete message: %w", err)
-	}
-	return nil
+	return d.client.Message.UpdateOneID(id).
+		SetDeletedAt(time.Now()).
+		Exec(ctx)
 }

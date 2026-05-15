@@ -3,6 +3,7 @@ package dal
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"ai-chat/ent"
 	"ai-chat/ent/model"
@@ -39,7 +40,7 @@ func (d *ModelDAL) CreateModel(ctx context.Context, name, displayName, provider,
 func (d *ModelDAL) GetModelByID(ctx context.Context, id string) (*ent.Model, error) {
 	mdl, err := d.client.Model.Query().
 		WithAPIKey().
-		Where(model.IDEQ(id)).
+		Where(model.IDEQ(id), model.DeletedAtIsNil()).
 		Only(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get model: %w", err)
@@ -50,6 +51,7 @@ func (d *ModelDAL) GetModelByID(ctx context.Context, id string) (*ent.Model, err
 func (d *ModelDAL) ListModels(ctx context.Context) ([]*ent.Model, error) {
 	models, err := d.client.Model.Query().
 		WithAPIKey().
+		Where(model.DeletedAtIsNil()).
 		Order(ent.Desc(model.FieldCreatedAt)).
 		All(ctx)
 	if err != nil {
@@ -59,13 +61,15 @@ func (d *ModelDAL) ListModels(ctx context.Context) ([]*ent.Model, error) {
 }
 
 func (d *ModelDAL) CountModels(ctx context.Context) (int, error) {
-	return d.client.Model.Query().Count(ctx)
+	return d.client.Model.Query().
+		Where(model.DeletedAtIsNil()).
+		Count(ctx)
 }
 
 func (d *ModelDAL) ListModelsByProvider(ctx context.Context, provider string) ([]*ent.Model, error) {
 	models, err := d.client.Model.Query().
 		WithAPIKey().
-		Where(model.Provider(provider)).
+		Where(model.Provider(provider), model.DeletedAtIsNil()).
 		Order(ent.Desc(model.FieldCreatedAt)).
 		All(ctx)
 	if err != nil {
@@ -101,8 +105,7 @@ func (d *ModelDAL) UpdateModel(ctx context.Context, id, displayName, modelType s
 }
 
 func (d *ModelDAL) DeleteModel(ctx context.Context, id string) error {
-	if err := d.client.Model.DeleteOneID(id).Exec(ctx); err != nil {
-		return fmt.Errorf("failed to delete model: %w", err)
-	}
-	return nil
+	return d.client.Model.UpdateOneID(id).
+		SetDeletedAt(time.Now()).
+		Exec(ctx)
 }
