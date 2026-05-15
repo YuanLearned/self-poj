@@ -42,41 +42,45 @@ A full-stack microservices-based AI chat application with Go backend, Python AI 
 
 ```
 .
-├── backend/              # Go backend service
-│   ├── cmd/             # Application entry point
-│   ├── config/          # Configuration management
-│   ├── bootstrap/       # Application initialization
-│   ├── router/          # Route definitions
-│   ├── handlers/        # HTTP handlers
-│   ├── dal/             # Data access layer
-│   ├── service/         # Business logic (gRPC AI client)
-│   ├── internal/        # Private packages
-│   │   ├── code/        # Error code definitions
-│   │   ├── database/    # Database connection
-│   │   ├── errors/      # Error handling
-│   │   ├── i18n/        # Internationalization
-│   │   ├── idgen/       # ID generator (UUID v7, Snowflake)
-│   │   ├── logger/      # Logging (ClickHouse)
-│   │   └── response/    # Unified response
-│   ├── middleware/       # HTTP middleware
-│   ├── ent/             # Ent ORM generated code
-│   └── docs/            # Swagger documentation
-├── services/ai/          # Python AI service
-│   ├── ai_server.py     # gRPC server
-│   └── requirements.txt
-├── web/                  # React frontend
+├── cmd/                 # Application entry point
+├── config/              # Configuration management
+├── bootstrap/           # Application initialization
+├── router/              # Route definitions
+├── handlers/            # HTTP handlers
+├── dal/                 # Data access layer
+├── service/             # Business logic (gRPC AI client)
+├── internal/            # Private packages
+│   ├── code/            # Error code definitions
+│   ├── database/        # Database connection
+│   ├── errors/          # Error handling
+│   ├── i18n/            # Internationalization
+│   ├── idgen/           # ID generator (UUID v7, Snowflake)
+│   ├── logger/          # Logging (ClickHouse)
+│   └── response/        # Unified response
+├── middleware/           # HTTP middleware
+├── ent/                 # Ent ORM generated code
+├── docs/                # Swagger documentation
+├── proto/               # Shared protobuf definitions
+│   └── pb/              # Generated Go gRPC code
+├── services/            # Other services
+│   └── ai/              # Python AI gRPC service
+│       ├── ai_server.py
+│       └── requirements.txt
+├── web/                 # React frontend
 │   ├── src/
 │   │   ├── api/         # API client modules
 │   │   ├── components/  # Reusable components
 │   │   ├── pages/       # Page components
 │   │   ├── types/       # TypeScript type definitions
 │   │   └── context/     # React context
-│   ├── public/          # Static assets
 │   └── package.json
-├── proto/               # Shared protobuf definitions
+├── deploy/              # Deployment configuration
+│   ├── docker/          # Dockerfiles
+│   └── docker-compose.yml
 ├── .devcontainer/       # VS Code Dev Container config
+├── vendor/              # Go vendored dependencies
+├── go.mod / go.sum      # Go module files
 ├── config.yaml          # Application configuration
-├── docker-compose.yml   # Container orchestration
 ├── Makefile             # Build tasks
 ├── Taskfile.yml         # Development tasks
 └── PROJECT_STANDARDS.md # Development standards
@@ -113,12 +117,11 @@ make proto
 
 ```bash
 # Terminal 1: AI Service
-cd ai_service
+cd services/ai
 pip install -r requirements.txt
 python ai_server.py
 
 # Terminal 2: Go Backend
-cd .
 go run ./cmd/main.go
 
 # Terminal 3: Web Frontend
@@ -130,7 +133,7 @@ pnpm dev
 **4. Using Docker (recommended)**
 
 ```bash
-docker-compose up -d
+docker-compose -f deploy/docker-compose.yml up -d
 ```
 
 ## API Endpoints
@@ -299,13 +302,12 @@ make clean           # Clean build artifacts
 
 ```bash
 # Go Backend
-cd .
 go run ./cmd/main.go                    # Run
 go build -o bin/server ./cmd/main.go    # Build
 go test ./...                           # Test
 
 # Python AI Service
-cd ai_service
+cd services/ai
 pip install -r requirements.txt
 python ai_server.py
 
@@ -317,7 +319,6 @@ pnpm build           # Production build
 pnpm lint            # Lint
 
 # Proto
-cd .
 protoc --go_out=. --go_opt=module=ai-chat \
        --go-grpc_out=. --go-grpc_opt=module=ai-chat \
        -I../proto ../proto/ai.proto
@@ -327,13 +328,13 @@ protoc --go_out=. --go_opt=module=ai-chat \
 
 ```bash
 # Start all services
-docker-compose up -d
+docker-compose -f deploy/docker-compose.yml up -d
 
 # View logs
-docker-compose logs -f
+docker-compose -f deploy/docker-compose.yml logs -f
 
 # Stop services
-docker-compose down
+docker-compose -f deploy/docker-compose.yml down
 ```
 
 ### Services

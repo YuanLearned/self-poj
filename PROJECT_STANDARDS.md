@@ -45,123 +45,101 @@
 
 ```
 owner_poj/
-├── backend/                    # Go 后端服务
-│   ├── cmd/                    # 应用程序入口
-│   │   └── main.go
-│   ├── config/                 # 配置管理
-│   │   └── config.go
-│   ├── bootstrap/              # 应用初始化
-│   │   └── bootstrap.go
-│   ├── router/                 # 路由配置
-│   │   └── router.go
-│   ├── handlers/               # HTTP 处理器
-│   │   ├── user.go             # 用户管理
-│   │   ├── product.go          # 产品管理
-│   │   ├── apikey.go           # API Key 管理
-│   │   ├── model.go            # AI 模型管理
-│   │   ├── conversation.go     # 对话管理
-│   │   ├── dashboard.go        # 仪表盘统计
-│   │   ├── log.go              # 日志查询
-│   │   ├── codes.go            # 错误码查询
-│   │   ├── codes_export.go     # 错误码导出
-│   │   ├── health.go           # 健康检查
-│   │   └── hello.go            # 示例接口
-│   ├── dal/                    # 数据访问层
-│   │   ├── user_dal.go
-│   │   ├── product_dal.go
-│   │   ├── apikey_dal.go
-│   │   ├── model_dal.go
-│   │   ├── conversation_dal.go
-│   │   └── message_dal.go
-│   ├── service/                # 业务逻辑层
-│   │   ├── ai.go               # AI 服务接口
-│   │   └── grpc_ai.go          # gRPC AI 客户端
-│   ├── internal/               # 私有内部包
-│   │   ├── code/               # 错误码定义
-│   │   │   ├── code.go         # 错误码基础定义
-│   │   │   ├── registry.go     # 错误码注册表
-│   │   │   ├── user_code.go    # 用户错误码
-│   │   │   ├── product_code.go # 产品错误码
-│   │   │   └── param_code.go   # 参数错误码
-│   │   ├── config/             # 配置加载
-│   │   ├── database/           # 数据库连接
-│   │   ├── errors/             # 错误处理
-│   │   │   ├── error.go        # AppError 定义
-│   │   │   ├── handler.go      # 错误包装函数
-│   │   │   ├── classifier.go   # 错误分类器
-│   │   │   ├── helpers.go      # 错误辅助函数
-│   │   │   └── logger.go       # 错误日志
-│   │   ├── i18n/               # 国际化
-│   │   │   ├── i18n.go
-│   │   │   ├── messages.go
-│   │   │   └── setup.go
-│   │   ├── idgen/              # ID 生成器
-│   │   │   └── idgen.go
-│   │   ├── logger/             # 日志系统
-│   │   │   ├── clickhouse.go   # ClickHouse 客户端
-│   │   │   ├── models.go       # 日志模型
-│   │   │   └── service.go      # 日志服务
-│   │   └── response/           # 统一响应
-│   │       └── response.go
-│   ├── middleware/             # 中间件
+├── cmd/                        # 应用程序入口
+│   └── main.go
+├── config/                     # 配置管理
+│   └── config.go
+├── bootstrap/                  # 应用初始化
+│   └── bootstrap.go
+├── router/                     # 路由配置
+│   └── router.go
+├── handlers/                   # HTTP 处理器
+│   ├── user.go                 # 用户管理
+│   ├── product.go              # 产品管理
+│   ├── apikey.go               # API Key 管理
+│   ├── model.go                # AI 模型管理
+│   ├── conversation.go         # 对话管理
+│   ├── dashboard.go            # 仪表盘统计
+│   ├── log.go                  # 日志查询
+│   ├── codes.go                # 错误码查询
+│   ├── codes_export.go         # 错误码导出
+│   ├── health.go               # 健康检查
+│   └── hello.go                # 示例接口
+├── dal/                        # 数据访问层
+│   ├── user_dal.go
+│   ├── product_dal.go
+│   ├── apikey_dal.go
+│   ├── model_dal.go
+│   ├── conversation_dal.go
+│   └── message_dal.go
+├── service/                    # 业务逻辑层
+│   ├── ai.go                   # AI 服务接口
+│   └── grpc_ai.go              # gRPC AI 客户端
+├── internal/                   # 私有内部包
+│   ├── code/                   # 错误码定义
+│   │   ├── code.go
+│   │   ├── registry.go
+│   │   ├── user_code.go
+│   │   ├── product_code.go
+│   │   └── param_code.go
+│   ├── database/               # 数据库连接
+│   ├── errors/                 # 错误处理
+│   │   ├── error.go
+│   │   ├── handler.go
+│   │   ├── classifier.go
+│   │   ├── helpers.go
 │   │   └── logger.go
-│   ├── ent/                    # Ent ORM 代码生成
-│   │   ├── schema/             # 实体定义
-│   │   ├── client.go
-│   │   └── generate.go
-│   ├── docs/                   # Swagger 文档
-│   ├── Dockerfile
-│   ├── go.mod
-│   └── go.sum
-├── services/ai/                 # Python AI 服务
-│   ├── ai_server.py            # gRPC 服务端
-│   ├── ai_pb2.py               # Protobuf 生成
-│   ├── ai_pb2_grpc.py          # gRPC 生成
-│   ├── requirements.txt        # Python 依赖
-│   └── Dockerfile
+│   ├── i18n/                   # 国际化
+│   │   ├── i18n.go
+│   │   ├── messages.go
+│   │   └── setup.go
+│   ├── idgen/                  # ID 生成器
+│   │   └── idgen.go
+│   ├── logger/                 # 日志系统
+│   │   ├── clickhouse.go
+│   │   ├── models.go
+│   │   └── service.go
+│   └── response/               # 统一响应
+│       └── response.go
+├── middleware/                 # 中间件
+│   └── logger.go
+├── ent/                        # Ent ORM 代码生成
+│   ├── schema/                 # 实体定义
+│   ├── client.go
+│   └── generate.go
+├── docs/                       # Swagger 文档
+├── proto/                      # Protobuf 定义
+│   ├── ai.proto
+│   ├── pb/                     # 生成 Go gRPC 代码
+│   ├── generate.sh
+│   └── generate.bat
+├── services/                   # 其他微服务
+│   └── ai/                     # Python AI 服务
+│       ├── ai_server.py
+│       ├── ai_pb2.py
+│       ├── ai_pb2_grpc.py
+│       └── requirements.txt
 ├── web/                        # React 前端
 │   ├── src/
 │   │   ├── api/                # API 客户端
-│   │   │   ├── client.ts       # Axios 实例
-│   │   │   ├── users.ts
-│   │   │   ├── products.ts
-│   │   │   ├── apikeys.ts
-│   │   │   ├── models.ts
-│   │   │   ├── conversations.ts
-│   │   │   ├── dashboard.ts
-│   │   │   ├── logs.ts
-│   │   │   └── health.ts
 │   │   ├── components/         # 组件
-│   │   │   ├── Layout/         # 布局组件
-│   │   │   ├── ChatBox/        # 聊天组件
-│   │   │   └── ui/             # 基础 UI 组件
 │   │   ├── pages/              # 页面
-│   │   │   ├── Dashboard/
-│   │   │   ├── Users/
-│   │   │   ├── Products/
-│   │   │   ├── APIKeys/
-│   │   │   ├── Models/
-│   │   │   ├── Conversations/
-│   │   │   └── Logs/
 │   │   ├── context/            # React Context
 │   │   ├── types/              # TypeScript 类型
 │   │   └── lib/                # 工具函数
 │   ├── public/                 # 静态资源
-│   ├── dist/                   # 构建产物
 │   ├── package.json
 │   ├── vite.config.ts
-│   ├── tsconfig.json
-│   └── eslint.config.js
-├── proto/                      # Protobuf 定义
-│   ├── ai.proto
-│   ├── generate.sh
-│   └── generate.bat
+│   └── tsconfig.json
+├── deploy/                     # 部署配置
+│   ├── docker/                 # Dockerfiles + 初始化脚本
+│   └── docker-compose.yml
 ├── .devcontainer/              # VS Code 容器开发
-│   ├── devcontainer.json
-│   └── docker/
+│   └── devcontainer.json
+├── vendor/                     # Go vendor 依赖
+├── go.mod / go.sum             # Go 模块文件
 ├── config.yaml                 # 应用配置
 ├── config.example.yaml         # 配置示例
-├── docker-compose.yml          # 生产容器编排
 ├── Makefile                    # 构建任务
 ├── Taskfile.yml                # 开发任务
 ├── .editorconfig               # 编辑器配置
@@ -744,7 +722,7 @@ protoc --go_out=. --go_opt=module=ai-chat \
        -I../proto ../proto/ai.proto
 
 # Python AI 服务
-cd ai_service
+cd services/ai
 python -m grpc_tools.protoc -I../proto --python_out=. --grpc_python_out=. ../proto/ai.proto
 ```
 

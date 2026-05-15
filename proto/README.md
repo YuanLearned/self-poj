@@ -18,24 +18,23 @@ service AIService {
 ### Go Backend
 
 ```bash
-cd backend
 mkdir -p proto/pb
 
-protoc --go_out=. --go_opt=module=gin-demo \
-       --go-grpc_out=. --go-grpc_opt=module=gin-demo \
-       -I../proto ../proto/ai.proto
+protoc --go_out=. --go_opt=module=ai-chat \
+       --go-grpc_out=. --go-grpc_opt=module=ai-chat \
+       -Iproto proto/ai.proto
 ```
 
-Generated files: `backend/proto/pb/ai.pb.go`, `backend/proto/pb/ai_grpc.pb.go`
+Generated files: `proto/pb/ai.pb.go`, `proto/pb/ai_grpc.pb.go`
 
 ### Python AI Service
 
 ```bash
-cd ai_service
-python -m grpc_tools.protoc -I../proto --python_out=. --grpc_python_out=. ../proto/ai.proto
+cd services/ai
+python -m grpc_tools.protoc -I../../proto --python_out=. --grpc_python_out=. ../../proto/ai.proto
 ```
 
-Generated files: `ai_service/ai_pb2.py`, `ai_service/ai_pb2_grpc.py`
+Generated files: `services/ai/ai_pb2.py`, `services/ai/ai_pb2_grpc.py`
 
 ### Using Makefile
 

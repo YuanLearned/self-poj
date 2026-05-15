@@ -79,7 +79,7 @@ docker-compose down
 
 ```bash
 # Go 后端
-cd /workspace/backend
+cd /workspace
 go run ./cmd/main.go        # 启动服务
 go test ./...               # 运行测试
 task test                   # 运行测试（使用 Taskfile）
@@ -90,7 +90,7 @@ pnpm dev                    # 启动 Vite 开发服务器
 pnpm build                  # 生产构建
 
 # AI 服务
-cd /workspace/ai_service
+cd /workspace/services/ai
 python ai_server.py         # 启动 AI 服务
 
 # 代码生成
@@ -146,7 +146,7 @@ docker-compose down && docker-compose up -d --build
 ### vendor 目录缺失
 
 ```bash
-docker-compose exec app bash -c "cd /workspace/backend && go mod tidy && go mod vendor"
+docker-compose exec app bash -c "cd /workspace && go mod tidy && go mod vendor"
 ```
 
 ### 端口冲突
