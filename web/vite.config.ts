@@ -4,16 +4,21 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  appType: 'spa',
   server: {
     host: '0.0.0.0',
     port: 5173,
     proxy: {
-      '/api': {
-        target: 'http://localhost:8080',
+      '^/api/v1': {
+        target: 'http://localhost:18080',
         changeOrigin: true,
       },
-      '/health': {
-        target: 'http://localhost:8080',
+      '^/health': {
+        target: 'http://localhost:18080',
+        changeOrigin: true,
+      },
+      '^/swagger': {
+        target: 'http://localhost:18080',
         changeOrigin: true,
       },
     },
