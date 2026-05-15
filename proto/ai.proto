@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package ai;
 
-option go_package = "gin-demo/proto/pb";
+option go_package = "ai-chat/proto/pb";
 
 service AIService {
   rpc Chat(ChatRequest) returns (ChatResponse);
