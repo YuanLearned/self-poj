@@ -1,16 +1,42 @@
 # AI Chat Application
 
-A microservices-based AI chat application with Go backend and Python AI service.
+A full-stack microservices-based AI chat application with Go backend, Python AI service, and React/TypeScript frontend.
 
 ## Architecture
 
 ```
-┌─────────────┐     gRPC      ┌─────────────────┐
-│   Go Gin    │ ───────────> │  Python AI      │
-│   Backend   │              │  Service        │
-│  (REST API) │              │ (OpenAI/Claude) │
-└─────────────┘              └─────────────────┘
+┌──────────────────┐     HTTP/REST      ┌──────────────────┐     gRPC      ┌──────────────────┐
+│  React/TypeScript │ ────────────────> │   Go Gin Backend │ ───────────> │  Python AI       │
+│   Web Frontend    │                   │   (REST API)     │              │  Service         │
+│   (Vite + Antd)   │                   │   Port: 8080     │              │  Port: 50051     │
+└──────────────────┘                    └────────┬─────────┘              └──────────────────┘
+                                                 │
+                                                 │ SQL
+                                                 ▼
+                                        ┌──────────────────┐
+                                        │    SQLite3       │
+                                        │   (Ent ORM)      │
+                                        └──────────────────┘
+                                                 │
+                                                 │ Async
+                                                 ▼
+                                        ┌──────────────────┐
+                                        │   ClickHouse     │
+                                        │   (Logging)      │
+                                        └──────────────────┘
 ```
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| **Backend** | Go 1.26 + Gin + Ent ORM |
+| **Database** | SQLite3 (primary), ClickHouse (logging) |
+| **AI Service** | Python 3.10+ gRPC (OpenAI / Anthropic / DeepSeek) |
+| **Frontend** | React 19 + TypeScript 6 + Vite 8 |
+| **UI** | Ant Design 6 + Tailwind CSS 4 |
+| **API Docs** | Swagger / OpenAPI |
+| **Dev Tools** | Docker, VS Code Dev Containers, Taskfile |
 
 ## Directory Structure
 
@@ -18,59 +44,90 @@ A microservices-based AI chat application with Go backend and Python AI service.
 .
 ├── backend/              # Go backend service
 │   ├── cmd/             # Application entry point
+│   ├── config/          # Configuration management
+│   ├── bootstrap/       # Application initialization
+│   ├── router/          # Route definitions
 │   ├── handlers/        # HTTP handlers
 │   ├── dal/             # Data access layer
-│   ├── service/         # Business logic
-│   ├── ent/             # Database models
-│   ├── proto/           # gRPC protobuf files
-│   └── ...
+│   ├── service/         # Business logic (gRPC AI client)
+│   ├── internal/        # Private packages
+│   │   ├── code/        # Error code definitions
+│   │   ├── database/    # Database connection
+│   │   ├── errors/      # Error handling
+│   │   ├── i18n/        # Internationalization
+│   │   ├── idgen/       # ID generator (UUID v7, Snowflake)
+│   │   ├── logger/      # Logging (ClickHouse)
+│   │   └── response/    # Unified response
+│   ├── middleware/       # HTTP middleware
+│   ├── ent/             # Ent ORM generated code
+│   └── docs/            # Swagger documentation
 ├── ai_service/          # Python AI service
-│   ├── ai_server.py    # gRPC server implementation
+│   ├── ai_server.py     # gRPC server
 │   └── requirements.txt
+├── web/                  # React frontend
+│   ├── src/
+│   │   ├── api/         # API client modules
+│   │   ├── components/  # Reusable components
+│   │   ├── pages/       # Page components
+│   │   ├── types/       # TypeScript type definitions
+│   │   └── context/     # React context
+│   ├── public/          # Static assets
+│   └── package.json
 ├── proto/               # Shared protobuf definitions
-└── docker-compose.yml   # Container orchestration
+├── .devcontainer/       # VS Code Dev Container config
+├── config.yaml          # Application configuration
+├── docker-compose.yml   # Container orchestration
+├── Makefile             # Build tasks
+├── Taskfile.yml         # Development tasks
+└── PROJECT_STANDARDS.md # Development standards
 ```
 
 ## Quick Start
 
 ### Prerequisites
 
-- Go 1.21+
+- Go 1.26+
 - Python 3.10+
+- Node.js 20+ / pnpm
 - Protocol Buffers compiler (protoc)
+- Docker & Docker Compose (optional)
 
 ### Setup
 
-1. **Generate gRPC code**
+**1. Clone and configure**
 
 ```bash
-# Go backend
-cd backend
-go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
-go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
-protoc --go_out=. --go_opt=paths=source_relative \
-       --go-grpc_out=. --go-grpc_opt=paths=source_relative \
-       ../proto/ai.proto
-
-# Python AI service
-cd ../ai_service
-pip install -r requirements.txt
-python -m grpc_tools.protoc -I../proto --python_out=. --grpc_python_out=. ../proto/ai.proto
+git clone <repo-url>
+cd owner_poj
+cp config.example.yaml config.yaml
+# Edit config.yaml with your settings
 ```
 
-2. **Start services**
+**2. Generate gRPC code**
 
 ```bash
-# Terminal 1: Start AI service
+make proto
+```
+
+**3. Start services**
+
+```bash
+# Terminal 1: AI Service
 cd ai_service
+pip install -r requirements.txt
 python ai_server.py
 
-# Terminal 2: Start backend
+# Terminal 2: Go Backend
 cd backend
 go run ./cmd/main.go
+
+# Terminal 3: Web Frontend
+cd web
+pnpm install
+pnpm dev
 ```
 
-3. **Using Docker**
+**4. Using Docker (recommended)**
 
 ```bash
 docker-compose up -d
@@ -78,58 +135,219 @@ docker-compose up -d
 
 ## API Endpoints
 
-### API Keys
-- `POST /api/v1/apikeys` - Create API key
-- `GET /api/v1/apikeys` - List API keys
-- `GET /api/v1/apikeys/:id` - Get API key
-- `PUT /api/v1/apikeys/:id` - Update API key
-- `DELETE /api/v1/apikeys/:id` - Delete API key
+### Dashboard
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/v1/dashboard/stats` | Dashboard statistics |
 
-### Models
-- `POST /api/v1/models` - Create model
-- `GET /api/v1/models` - List models
-- `GET /api/v1/models/:id` - Get model
-- `PUT /api/v1/models/:id` - Update model
-- `DELETE /api/v1/models/:id` - Delete model
+### Users
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/v1/users` | Create user |
+| GET | `/api/v1/users` | List users |
+| GET | `/api/v1/users/:id` | Get user |
+| PUT | `/api/v1/users/:id` | Update user |
+| DELETE | `/api/v1/users/:id` | Delete user |
+
+### Products
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/v1/products` | Create product |
+| GET | `/api/v1/products` | List products |
+| GET | `/api/v1/products/:id` | Get product |
+| PUT | `/api/v1/products/:id` | Update product |
+| DELETE | `/api/v1/products/:id` | Delete product |
+
+### API Keys
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/v1/apikeys` | Create API key |
+| GET | `/api/v1/apikeys` | List API keys |
+| GET | `/api/v1/apikeys/:id` | Get API key |
+| PUT | `/api/v1/apikeys/:id` | Update API key |
+| DELETE | `/api/v1/apikeys/:id` | Delete API key |
+
+### AI Models
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/v1/models` | Create model config |
+| GET | `/api/v1/models` | List models |
+| GET | `/api/v1/models/:id` | Get model |
+| PUT | `/api/v1/models/:id` | Update model |
+| DELETE | `/api/v1/models/:id` | Delete model |
 
 ### Conversations
-- `POST /api/v1/conversations` - Create conversation
-- `GET /api/v1/conversations` - List conversations
-- `GET /api/v1/conversations/:id` - Get conversation
-- `PUT /api/v1/conversations/:id` - Update conversation
-- `DELETE /api/v1/conversations/:id` - Delete conversation
-- `GET /api/v1/conversations/:id/messages` - Get messages
-- `POST /api/v1/conversations/:id/chat` - Send message
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/v1/conversations` | Create conversation |
+| GET | `/api/v1/conversations` | List conversations |
+| GET | `/api/v1/conversations/:id` | Get conversation |
+| PUT | `/api/v1/conversations/:id` | Update conversation |
+| DELETE | `/api/v1/conversations/:id` | Delete conversation |
+| GET | `/api/v1/conversations/:id/messages` | Get messages |
+| POST | `/api/v1/conversations/:id/chat` | Send message |
 
-## Development
+### Logs
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/v1/logs` | Query logs |
+| GET | `/api/v1/logs/request/:request_id` | Logs by request ID |
+| GET | `/api/v1/logs/trace/:trace_id` | Logs by trace ID |
+| GET | `/api/v1/logs/errors` | Error logs |
 
-### Generate Code
+### System
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/health` | Health check |
+| GET | `/api/v1/hello` | Hello world |
+| GET | `/api/v1/codes` | Error codes |
+| GET | `/api/v1/codes/export` | Export error codes |
+| GET | `/swagger/*any` | Swagger UI |
 
-```bash
-make proto
-```
+## AI Providers
 
-### Run Tests
+The AI service supports the following providers:
 
-```bash
-make test
-```
+| Provider | Models |
+|----------|--------|
+| **OpenAI** | GPT-4o, GPT-4, GPT-3.5 |
+| **Anthropic** | Claude Opus, Claude Sonnet, Claude Haiku |
+| **DeepSeek** | DeepSeek-V3, DeepSeek-R1 |
 
-### Run Linter
-
-```bash
-make lint
-```
+Configure provider and model via the `/api/v1/models` and `/api/v1/apikeys` endpoints.
 
 ## Configuration
 
-Environment variables:
+Copy `config.example.yaml` to `config.yaml` and adjust:
+
+```yaml
+server:
+  address: ":8080"
+  mode: "debug"           # debug | release | test
+  read_timeout: 30
+  write_timeout: 30
+  idle_timeout: 60
+
+database:
+  driver: "sqlite3"
+  dsn: "file:ent?mode=memory&cache=shared&_fk=1"
+
+grpc:
+  address: "localhost:50051"
+
+log:
+  enabled: true
+  level: "info"
+  clickhouse:
+    host: "localhost"
+    port: 9000
+    user: "admin"
+    password: "admin123"
+    database: "gin_logs"
+```
+
+### Environment Variables
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| GRPC_ADDRESS | AI service gRPC address | localhost:50051 |
-| SERVER_PORT | Backend HTTP port | 8080 |
-| DATABASE_URL | SQLite database path | ./data/app.db |
+| `GRPC_ADDRESS` | AI service gRPC address | `localhost:50051` |
+| `SERVER_ADDRESS` | Backend HTTP port | `:8080` |
+| `GIN_MODE` | Gin run mode | `debug` |
+| `DATABASE_URL` | SQLite database path | `./data/app.db` |
+| `CLICKHOUSE_HOST` | ClickHouse host | `localhost` |
+| `CLICKHOUSE_PORT` | ClickHouse port | `9000` |
+| `CLICKHOUSE_USER` | ClickHouse user | `admin` |
+| `CLICKHOUSE_PASSWORD` | ClickHouse password | `admin123` |
+| `CLICKHOUSE_DATABASE` | ClickHouse database | `gin_logs` |
+
+## Development
+
+### VS Code Dev Containers (recommended)
+
+1. Install the [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension
+2. Open the project in VS Code
+3. Press `F1` → `Dev Containers: Reopen in Container`
+
+### Taskfile
+
+```bash
+task build           # Build all
+task run             # Start dev server
+task test            # Run tests
+task swagger         # Generate Swagger docs
+task fmt             # Format code
+task tidy            # Tidy dependencies + vendor
+task docker:up       # Start Docker services
+task docker:down     # Stop Docker services
+task all             # Full build cycle
+```
+
+### Makefile
+
+```bash
+make proto           # Generate gRPC code
+make build           # Build Go backend
+make test            # Run tests
+make lint            # Run linter
+make dev-backend     # Backend with hot reload
+make up              # Start all Docker services
+make down            # Stop all Docker services
+make clean           # Clean build artifacts
+```
+
+### Manual
+
+```bash
+# Go Backend
+cd backend
+go run ./cmd/main.go                    # Run
+go build -o bin/server ./cmd/main.go    # Build
+go test ./...                           # Test
+
+# Python AI Service
+cd ai_service
+pip install -r requirements.txt
+python ai_server.py
+
+# Web Frontend
+cd web
+pnpm install
+pnpm dev             # Dev server (port 5173)
+pnpm build           # Production build
+pnpm lint            # Lint
+
+# Proto
+cd backend
+protoc --go_out=. --go_opt=module=gin-demo \
+       --go-grpc_out=. --go-grpc_opt=module=gin-demo \
+       -I../proto ../proto/ai.proto
+```
+
+## Docker
+
+```bash
+# Start all services
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop services
+docker-compose down
+```
+
+### Services
+
+| Service | Port | Description |
+|---------|------|-------------|
+| backend | 8080 | Go Gin REST API |
+| ai-service | 50051 | Python AI gRPC |
+| clickhouse | 8123, 9000 | ClickHouse DB |
+
+## Documentation
+
+- API Docs (Swagger UI): `http://localhost:8080/swagger/index.html`
+- Development Standards: [PROJECT_STANDARDS.md](PROJECT_STANDARDS.md)
 
 ## License
 
