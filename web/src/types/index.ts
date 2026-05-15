@@ -37,6 +37,7 @@ export interface APIKey {
   api_key: string
   provider: string
   base_url: string
+  enabled: boolean
   created_at: string
   updated_at: string
 }
@@ -44,9 +45,16 @@ export interface APIKey {
 export interface AIModel {
   id: string
   name: string
+  display_name: string
   provider: string
+  model_type: string
   price_input: number
   price_output: number
+  enabled: boolean
+  api_key_id?: string
+  edges?: {
+    api_key?: APIKey
+  }
   created_at: string
   updated_at: string
 }
@@ -57,6 +65,10 @@ export interface Conversation {
   user_id: string
   system_prompt?: string
   params?: Record<string, unknown>
+  model_id?: string
+  edges?: {
+    model?: AIModel
+  }
   message_count: number
   input_tokens: number
   output_tokens: number
@@ -72,8 +84,8 @@ export interface Message {
   conversation_id: string
   role: string
   content: string
-  msg_type: string
-  metadata?: Record<string, unknown>
+  content_type: string
+  meta?: Record<string, unknown>
   sequence: number
   input_tokens: number
   output_tokens: number
@@ -111,6 +123,24 @@ export interface CreateConversationRequest {
   system_prompt?: string
   params?: Record<string, unknown>
   model_id?: string
+}
+
+export interface CreateAPIKeyRequest {
+  name: string
+  provider: string
+  api_key: string
+  base_url?: string
+  enabled?: boolean
+}
+
+export interface CreateModelRequest {
+  name: string
+  display_name: string
+  provider: string
+  model_type: string
+  price_input?: number
+  price_output?: number
+  api_key_id?: string
 }
 
 export interface DashboardStats {
