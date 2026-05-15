@@ -61,7 +61,7 @@ A full-stack microservices-based AI chat application with Go backend, Python AI 
 │   ├── middleware/       # HTTP middleware
 │   ├── ent/             # Ent ORM generated code
 │   └── docs/            # Swagger documentation
-├── ai_service/          # Python AI service
+├── services/ai/          # Python AI service
 │   ├── ai_server.py     # gRPC server
 │   └── requirements.txt
 ├── web/                  # React frontend
@@ -118,7 +118,7 @@ pip install -r requirements.txt
 python ai_server.py
 
 # Terminal 2: Go Backend
-cd backend
+cd .
 go run ./cmd/main.go
 
 # Terminal 3: Web Frontend
@@ -299,7 +299,7 @@ make clean           # Clean build artifacts
 
 ```bash
 # Go Backend
-cd backend
+cd .
 go run ./cmd/main.go                    # Run
 go build -o bin/server ./cmd/main.go    # Build
 go test ./...                           # Test
@@ -317,9 +317,9 @@ pnpm build           # Production build
 pnpm lint            # Lint
 
 # Proto
-cd backend
-protoc --go_out=. --go_opt=module=gin-demo \
-       --go-grpc_out=. --go-grpc_opt=module=gin-demo \
+cd .
+protoc --go_out=. --go_opt=module=ai-chat \
+       --go-grpc_out=. --go-grpc_opt=module=ai-chat \
        -I../proto ../proto/ai.proto
 ```
 

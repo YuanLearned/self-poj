@@ -5,7 +5,7 @@ services:
   app:
     build:
       context: .
-      dockerfile: .devcontainer/docker/app/Dockerfile
+      dockerfile: deploy/docker/Dockerfile.dev
     container_name: ai-chat-dev
     ports:
       - "8080:8080"
@@ -36,8 +36,8 @@ services:
   # ============================================================
   backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: deploy/docker/Dockerfile.backend
     container_name: ai-chat-backend
     ports:
       - "8080:8080"
@@ -61,8 +61,8 @@ services:
   # ============================================================
   ai-service:
     build:
-      context: ./ai_service
-      dockerfile: Dockerfile
+      context: ./services/ai
+      dockerfile: deploy/docker/Dockerfile.ai
     container_name: ai-chat-ai-service
     ports:
       - "50051:50051"
@@ -89,7 +89,7 @@ services:
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
     volumes:
       - clickhouse_data:/var/lib/clickhouse
-      - ./.devcontainer/docker/clickhouse/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./deploy/docker/clickhouse-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "localhost:8123/ping"]
       interval: 10s
@@ -104,7 +104,7 @@ services:
   base:
     build:
       context: .
-      dockerfile: .devcontainer/docker/base/Dockerfile
+      dockerfile: deploy/docker/Dockerfile.dev-base
     image: gin-base:latest
     networks:
       - app-network

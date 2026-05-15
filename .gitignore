@@ -1,23 +1,23 @@
 # ============================================================
 # Go Backend
 # ============================================================
-backend/bin/
-backend/*.db
-backend/data/
-backend/proto/pb/*.go
-!backend/proto/pb/.gitkeep
-backend/vendor/
+bin/
+*.db
+data/
+proto/pb/*.go
+!proto/pb/.gitkeep
+vendor/
 
 # ============================================================
-# Python
+# Python AI Service
 # ============================================================
-ai_service/__pycache__/
-ai_service/*.pyc
-ai_service/*.pyo
-ai_service/venv/
-ai_service/.venv/
-ai_service/.env
-ai_service/ai_pb2*.py
+services/ai/__pycache__/
+services/ai/*.pyc
+services/ai/*.pyo
+services/ai/venv/
+services/ai/.venv/
+services/ai/.env
+services/ai/ai_pb2*.py
 
 # ============================================================
 # Web Frontend
@@ -65,7 +65,6 @@ Thumbs.db
 # Config (contains secrets)
 # ============================================================
 config.yaml
-backend/config.yaml
 
 # ============================================================
 # Temporary

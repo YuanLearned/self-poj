@@ -113,7 +113,7 @@ owner_poj/
 │   ├── Dockerfile
 │   ├── go.mod
 │   └── go.sum
-├── ai_service/                 # Python AI 服务
+├── services/ai/                 # Python AI 服务
 │   ├── ai_server.py            # gRPC 服务端
 │   ├── ai_pb2.py               # Protobuf 生成
 │   ├── ai_pb2_grpc.py          # gRPC 生成
@@ -203,8 +203,8 @@ import (
     "github.com/spf13/viper"
 
     // 内部包
-    "gin-demo/handlers"
-    "gin-demo/internal/code"
+    "ai-chat/handlers"
+    "ai-chat/internal/code"
 )
 ```
 
@@ -738,9 +738,9 @@ service AIService {
 
 ```bash
 # Go 后端
-cd backend
-protoc --go_out=. --go_opt=module=gin-demo \
-       --go-grpc_out=. --go-grpc_opt=module=gin-demo \
+cd .
+protoc --go_out=. --go_opt=module=ai-chat \
+       --go-grpc_out=. --go-grpc_opt=module=ai-chat \
        -I../proto ../proto/ai.proto
 
 # Python AI 服务

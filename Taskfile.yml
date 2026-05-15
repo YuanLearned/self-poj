@@ -1,8 +1,7 @@
 version: '3'
 
 vars:
-  BACKEND_DIR: backend
-  AI_DIR: ai_service
+  AI_DIR: services/ai
   WEB_DIR: web
 
 tasks:
@@ -12,10 +11,9 @@ tasks:
 
   build:
     desc: Build Go backend
-    dir: '{{.BACKEND_DIR}}'
     cmds:
       - mkdir -p bin
-      - go build -o bin/server ./cmd/main.go
+      - go build -mod=vendor -o bin/server ./cmd/main.go
 
   build-web:
     desc: Build web frontend
@@ -30,7 +28,6 @@ tasks:
 
   run:
     desc: Start Go backend
-    dir: '{{.BACKEND_DIR}}'
     cmds:
       - go run ./cmd/main.go
 
@@ -58,16 +55,15 @@ tasks:
 
   proto-go:
     desc: Generate Go gRPC code
-    dir: '{{.BACKEND_DIR}}'
     cmds:
       - mkdir -p proto/pb
-      - protoc --go_out=. --go_opt=module=gin-demo --go-grpc_out=. --go-grpc_opt=module=gin-demo -I../proto ../proto/ai.proto
+      - protoc --go_out=. --go_opt=module=ai-chat --go-grpc_out=. --go-grpc_opt=module=ai-chat -Iproto proto/ai.proto
 
   proto-python:
     desc: Generate Python gRPC code
     dir: '{{.AI_DIR}}'
     cmds:
-      - python -m grpc_tools.protoc -I../proto --python_out=. --grpc_python_out=. ../proto/ai.proto
+      - python -m grpc_tools.protoc -I../../proto --python_out=. --grpc_python_out=. ../../proto/ai.proto
 
   # ============================================================
   # Test & Lint
@@ -75,13 +71,11 @@ tasks:
 
   test:
     desc: Run Go tests
-    dir: '{{.BACKEND_DIR}}'
     cmds:
-      - go test ./...
+      - go test -mod=vendor ./...
 
   lint:
     desc: Run Go linter
-    dir: '{{.BACKEND_DIR}}'
     cmds:
       - golangci-lint run
 
@@ -97,25 +91,21 @@ tasks:
 
   fmt:
     desc: Format Go code
-    dir: '{{.BACKEND_DIR}}'
     cmds:
       - go fmt ./...
 
   vet:
     desc: Run Go vet
-    dir: '{{.BACKEND_DIR}}'
     cmds:
       - go vet ./...
 
   generate:
     desc: Generate Ent code
-    dir: '{{.BACKEND_DIR}}'
     cmds:
       - go generate ./ent
 
   swagger:
     desc: Generate Swagger documentation
-    dir: '{{.BACKEND_DIR}}'
     cmds:
       - swag init -g cmd/main.go -o docs
 
@@ -125,7 +115,6 @@ tasks:
 
   tidy:
     desc: Tidy Go dependencies and update vendor
-    dir: '{{.BACKEND_DIR}}'
     cmds:
       - go mod tidy
       - go mod vendor
@@ -143,27 +132,27 @@ tasks:
   docker:up:
     desc: Start all Docker services
     cmds:
-      - docker-compose up -d
+      - docker-compose -f deploy/docker-compose.yml up -d
 
   docker:down:
     desc: Stop all Docker services
     cmds:
-      - docker-compose down
+      - docker-compose -f deploy/docker-compose.yml down
 
   docker:build:
     desc: Build Docker images
     cmds:
-      - docker-compose build
+      - docker-compose -f deploy/docker-compose.yml build
 
   docker:logs:
     desc: View Docker logs
     cmds:
-      - docker-compose logs -f
+      - docker-compose -f deploy/docker-compose.yml logs -f
 
   docker:exec:
     desc: Enter app container shell
     cmds:
-      - docker-compose exec app bash
+      - docker-compose -f deploy/docker-compose.yml exec app bash
 
   # ============================================================
   # Cleanup
@@ -178,9 +167,9 @@ tasks:
   clean-backend:
     desc: Clean backend build artifacts
     cmds:
-      - rm -rf {{.BACKEND_DIR}}/bin
-      - rm -f {{.BACKEND_DIR}}/proto/pb/*.go
-      - rm -f {{.BACKEND_DIR}}/data/app.db
+      - rm -rf bin
+      - rm -f proto/pb/*.go
+      - rm -f data/app.db
 
   clean-web:
     desc: Clean web build artifacts
@@ -221,7 +210,6 @@ tasks:
 
   dev:
     desc: Start backend with hot reload (requires air)
-    dir: '{{.BACKEND_DIR}}'
     cmds:
       - air
 

@@ -1,6 +1,6 @@
 {
-    "name": "Gin Demo - Development Container",
-    "dockerComposeFile": ["../docker-compose.yml"],
+    "name": "AI Chat - Development Container",
+    "dockerComposeFile": ["../deploy/docker-compose.yml"],
     "service": "app",
     "workspaceFolder": "/workspace",
 
@@ -132,13 +132,13 @@
         "ghcr.io/devcontainers/features/github-cli:1": {}
     },
 
-    "onCreateCommand": "bash -c \"if [ ! -d 'vendor' ]; then go mod tidy && go mod vendor; fi\"",
+    "onCreateCommand": "bash -c \"if [ ! -d 'vendor' ]; then cd /workspace && go mod tidy && go mod vendor; fi\"",
 
     "postCreateCommand": "bash -c \"git config --global --add safe.directory /workspace && go version\"",
 
     "postStartCommand": "bash -c \"echo 'Development environment ready!'\"",
 
-    "updateContentCommand": "bash -c \"go mod tidy && go mod vendor\"",
+    "updateContentCommand": "bash -c \"cd /workspace && go mod tidy && go mod vendor\"",
 
     "shutdownAction": "stopCompose"
 }

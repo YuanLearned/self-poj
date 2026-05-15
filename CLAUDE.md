@@ -5,8 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Build & Development Commands
 
 ```bash
-# Backend (cd backend)
-go build -mod=vendor ./cmd/main.go       # Build
+# Backend (from root)
+go build -mod=vendor -o bin/server ./cmd/main.go  # Build
 go run ./cmd/main.go                     # Run
 go test -mod=vendor ./...                # All tests
 go test -mod=vendor -run TestName ./...  # Single test
@@ -21,13 +21,13 @@ pnpm dev                                 # Dev server (port 5173)
 pnpm build                               # Production build
 pnpm lint                                # ESLint
 
-# AI Service (cd ai_service)
+# AI Service (cd services/ai)
 pip install -r requirements.txt
 python ai_server.py                      # Start gRPC server (port 50051)
 
 # Docker
-docker-compose up -d                     # Dev environment (app + clickhouse + ai-service)
-docker-compose --profile production up -d  # Production (backend + ai-service)
+docker-compose -f deploy/docker-compose.yml up -d         # Dev environment
+docker-compose -f deploy/docker-compose.yml --profile production up -d  # Production
 
 # Proto (from root)
 make proto                               # Generate all gRPC code
@@ -38,12 +38,12 @@ make proto                               # Generate all gRPC code
 Three-tier microservices application for AI chat:
 
 ```
-React/Vite/TypeScript (web/)  --REST-->  Go/Gin/Ent (backend/)  --gRPC-->  Python (ai_service/)
+React/Vite/TypeScript (web/)  --REST-->  Go/Gin/Ent (root)  --gRPC-->  Python (services/ai/)
 ```
 
-**Go backend** (`backend/`, module `gin-demo`): Gin HTTP server on :8080. Uses Ent ORM with SQLite3 for persistence. Communicates with the Python AI service via gRPC for chat completions. ClickHouse is used asynchronously for structured HTTP/error/application logging.
+**Go backend** (root level, module `ai-chat`): Gin HTTP server on :8080. Uses Ent ORM with SQLite3 for persistence. Communicates with the Python AI service via gRPC for chat completions. ClickHouse is used asynchronously for structured HTTP/error/application logging.
 
-**Python AI service** (`ai_service/`): gRPC server on :50051. Provides a unified interface (`AIService.Chat` and `AIService.ChatStream`) over OpenAI, Anthropic, and DeepSeek providers. Receives API keys per-request from the backend (keys are stored in the `apikeys` table).
+**Python AI service** (`services/ai/`): gRPC server on :50051. Provides a unified interface (`AIService.Chat` and `AIService.ChatStream`) over OpenAI, Anthropic, and DeepSeek providers. Receives API keys per-request from the backend (keys are stored in the `apikeys` table).
 
 **React frontend** (`web/`): SPA with Ant Design 6 + Tailwind CSS 4. Uses React Router 7 with a sidebar layout. API calls go through Axios with `/api/v1` base URL proxied to the Go backend. Dark theme by default.
 
@@ -100,4 +100,4 @@ All REST endpoints under `/api/v1/`. Swagger UI at `/swagger/index.html` (genera
 
 ## Vendor mode
 
-Dependencies are vendored under `backend/vendor/`. Always build/test with `-mod=vendor`. After `go mod tidy`, run `go mod vendor` and commit vendor changes separately from feature changes.
+Dependencies are vendored under `vendor/`. Always build/test with `-mod=vendor`. After `go mod tidy`, run `go mod vendor` and commit vendor changes separately from feature changes.

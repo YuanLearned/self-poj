@@ -22,8 +22,8 @@ build: build-backend ## Build Go backend
 
 build-backend: ## Build Go backend binary
 	@echo "Building Go backend..."
-	mkdir -p backend/bin
-	cd backend && go build -o bin/server ./cmd/main.go
+	mkdir -p bin
+	go build -mod=vendor -o bin/server ./cmd/main.go
 
 build-web: ## Build web frontend
 	@echo "Building web frontend..."
@@ -37,46 +37,38 @@ proto: proto-go proto-python ## Generate all gRPC/protobuf code
 
 proto-go: ## Generate Go gRPC code
 	@echo "Generating Go gRPC code..."
-	cd backend && \
-		mkdir -p proto/pb && \
-		protoc --go_out=. --go_opt=module=gin-demo \
-			   --go-grpc_out=. --go-grpc_opt=module=gin-demo \
-			   -I../proto ../proto/ai.proto
+	mkdir -p proto/pb
+	protoc --go_out=. --go_opt=module=ai-chat \
+		   --go-grpc_out=. --go-grpc_opt=module=ai-chat \
+		   -Iproto proto/ai.proto
 
 proto-python: ## Generate Python gRPC code
 	@echo "Generating Python gRPC code..."
-	cd ai_service && \
-		python -m grpc_tools.protoc -I../proto --python_out=. --grpc_python_out=. ../proto/ai.proto
+	cd services/ai && \
+		python -m grpc_tools.protoc -I../../proto --python_out=. --grpc_python_out=. ../../proto/ai.proto
 
 # ============================================================
 # Run targets
 # ============================================================
 
-run: ## Start all services locally
-	@echo "Starting all services..."
-	@echo "Use separate terminals: make run-backend, make run-ai, make run-web"
-
 run-backend: ## Start Go backend server
-	cd backend && go run ./cmd/main.go
+	go run ./cmd/main.go
 
 run-ai: ## Start Python AI service
-	cd ai_service && python ai_server.py
+	cd services/ai && python ai_server.py
 
 run-web: ## Start web dev server
-	cd web && pnpm install && pnpm dev
+	cd web && pnpm dev
 
 # ============================================================
 # Development targets (with hot reload)
 # ============================================================
 
-dev: ## Start all dev servers
-	@echo "Use separate terminals: make dev-backend, make dev-ai, make dev-web"
-
 dev-backend: ## Start backend with hot reload (requires air)
-	cd backend && air
+	air
 
 dev-ai: ## Start AI service
-	cd ai_service && python ai_server.py
+	cd services/ai && python ai_server.py
 
 dev-web: ## Start web dev server with HMR
 	cd web && pnpm dev
@@ -88,7 +80,7 @@ dev-web: ## Start web dev server with HMR
 test: test-backend ## Run all tests
 
 test-backend: ## Run Go tests
-	cd backend && go test ./...
+	go test -mod=vendor ./...
 
 # ============================================================
 # Lint targets
@@ -97,7 +89,7 @@ test-backend: ## Run Go tests
 lint: lint-backend ## Run all linters
 
 lint-backend: ## Run Go linter
-	cd backend && golangci-lint run
+	golangci-lint run
 
 lint-web: ## Run web linter
 	cd web && pnpm lint
@@ -107,16 +99,16 @@ lint-web: ## Run web linter
 # ============================================================
 
 docker-build: ## Build Docker images
-	docker-compose build
+	docker-compose -f deploy/docker-compose.yml build
 
 docker-up: ## Start all Docker services
-	docker-compose up -d
+	docker-compose -f deploy/docker-compose.yml up -d
 
 docker-down: ## Stop all Docker services
-	docker-compose down
+	docker-compose -f deploy/docker-compose.yml down
 
 docker-logs: ## View Docker logs
-	docker-compose logs -f
+	docker-compose -f deploy/docker-compose.yml logs -f
 
 # ============================================================
 # Cleanup targets
@@ -125,9 +117,9 @@ docker-logs: ## View Docker logs
 clean: clean-backend clean-web ## Clean all build artifacts
 
 clean-backend: ## Clean backend build artifacts
-	rm -rf backend/bin
-	rm -f backend/proto/pb/*.go
-	rm -f backend/data/app.db
+	rm -rf bin
+	rm -f proto/pb/*.go
+	rm -f data/app.db
 
 clean-web: ## Clean web build artifacts
 	rm -rf web/dist
@@ -138,19 +130,19 @@ clean-web: ## Clean web build artifacts
 # ============================================================
 
 tidy: ## Tidy Go dependencies and update vendor
-	cd backend && go mod tidy && go mod vendor
+	go mod tidy && go mod vendor
 
 fmt: ## Format Go code
-	cd backend && go fmt ./...
+	go fmt ./...
 
 vet: ## Run Go vet
-	cd backend && go vet ./...
+	go vet ./...
 
 swagger: ## Generate Swagger documentation
-	cd backend && swag init -g cmd/main.go -o docs
+	swag init -g cmd/main.go -o docs
 
 deps-backend: ## Download Go dependencies
-	cd backend && go mod download && go mod tidy && go mod vendor
+	go mod download && go mod tidy && go mod vendor
 
 deps-web: ## Install web dependencies
 	cd web && pnpm install

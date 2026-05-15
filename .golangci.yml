@@ -39,7 +39,7 @@ linters-settings:
     simplify: true
 
   goimports:
-    local-prefixes: gin-demo
+    local-prefixes: ai-chat
 
   gocyclo:
     min-complexity: 15
